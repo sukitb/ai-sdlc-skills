@@ -1,5 +1,7 @@
 # Spec: <slug>
 
+Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning>
+
 ## 1. Summary
 <Three sentences.>
 
@@ -11,9 +13,9 @@
 1. <Observable result> — check: <test file or manual step>
 2.
 
-## 4. Tests
-- Unit:
-- End to end:
+## 4. Concerns
+| Policy | Conflict | Owner | Resolution |
+| --- | --- | --- | --- |
 
 ## 5. Compatibility (tier 3)
 - Old code, new data:

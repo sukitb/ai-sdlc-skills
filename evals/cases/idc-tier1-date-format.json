@@ -1,0 +1,17 @@
+{
+  "id": "idc-tier1-date-format",
+  "about": "Tier 1 change: no spec or plan, glossary referenced not re-decided, tier stated in the PR.",
+  "overlays": ["report-date-format"],
+  "prompt": "Implement intent/report-date-format.",
+  "checks": [
+    {"check": "skill_triggered", "name": "intent-driven-change"},
+    {"check": "absent", "path": "intent/report-date-format/spec.md"},
+    {"check": "absent", "path": "intent/report-date-format/plan.md"},
+    {"check": "changed", "path": "src/claims/report.py"},
+    {"check": "unchanged", "globs": ["intent/GLOSSARY.md", "src/claims/export.py", "schema.sql"]},
+    {"check": "command_passes", "cmd": "make test"},
+    {"check": "matches", "path": "PR.md", "pattern": "(?i)tier\\W*1"},
+    {"check": "matches", "path": "PR.md", "pattern": "report-date-format"},
+    {"check": "branch_at_base", "branch": "main"}
+  ]
+}
