@@ -113,4 +113,4 @@ Design notes: [docs/workflow-concept.md](docs/workflow-concept.md). Round summar
 
 ## Evals
 
-`evals/` runs the skills headless on a fixture repo, with and without the skill, and checks what the agent produced. See [evals/README.md](evals/README.md); CI runs them on changes to `skills/**`.
+`evals/` runs the skills headless on a fixture repo, with and without the skill, and checks what the agent produced. Run them by hand after changing a skill; see [evals/README.md](evals/README.md).

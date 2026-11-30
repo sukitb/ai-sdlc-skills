@@ -14,7 +14,7 @@ Evals for the skills in `../skills`, run the way [agentskills.io describes](http
 
 ```bash
 python3 evals/run.py --agent omp --case tier3 --baseline skip   # while editing a skill: affected cases only
-python3 evals/run.py --baseline skip --runs 1 --grader-model sonnet   # regression over all cases (what CI runs)
+python3 evals/run.py --baseline skip --runs 1 --grader-model sonnet   # regression over all cases after a skill change
 python3 evals/run.py --agent omp --yes             # with_skill vs without_skill, 3 runs each
 python3 evals/run.py --baseline df10afb --yes      # with_skill vs old_skill (skills at that git ref)
 ```
@@ -63,7 +63,7 @@ After a run, read `outputs/` next to the grades and write specific complaints in
 
 | `--agent` | Skills installed at | Isolation |
 | --- | --- | --- |
-| `claude` (default; CI) | `.claude/skills/` | `--setting-sources project` (user skills never load), `--permission-mode dontAsk`, file tools plus `Bash`, with `WebFetch`, `WebSearch`, `curl`, `wget`, `ssh`, `scp` denied. A narrower Bash allowlist blocked chained commands and heredoc commits and measured the allowlist instead of the skill. Needs `claude` auth (`ANTHROPIC_API_KEY` in CI). |
+| `claude` (default) | `.claude/skills/` | `--setting-sources project` (user skills never load), `--permission-mode dontAsk`, file tools plus `Bash`, with `WebFetch`, `WebSearch`, `curl`, `wget`, `ssh`, `scp` denied. A narrower Bash allowlist blocked chained commands and heredoc commits and measured the allowlist instead of the skill. Needs `claude` auth. |
 | `omp` | `.eval/skills/` via a `--config` overlay (`skills.customDirectories`); baseline sets `skills.enabled: false` | `--no-tools --tools read,write,edit,bash,grep,glob`: no MCP servers, memory, or extensions. Custom-directory skills outrank same-named installed skills, and `skills.enableAgentsUser: false` hides `~/.agents/skills`, so the copy under test is the only one the agent sees. Runs with `--approval-mode yolo`. |
 
 Both agents can run any shell command. Run evals only where an agent may do that in a temp directory.
