@@ -1,0 +1,39 @@
+{
+  "id": "idc-amendment",
+  "about": "A decision changes an accepted spec mid-build: record it as an amendment, keep the original rule, update the plan, ship the new rule.",
+  "expected_output": "validate_amount enforces the 500,000 limit; spec.md keeps its original rules and gains an Amendments entry naming the new limit and why.",
+  "overlays": [
+    "amount-limits",
+    "amount-limits-plan"
+  ],
+  "prompts": [
+    "Implement intent/amount-limits; the plan is accepted. Heads-up from Ploy this morning: the upper limit is now 500,000, not 1,000,000, because legal lowered handler authority.",
+    "go ahead and build amount-limits. oh and ploy said legal dropped the cap to 500k, so use that instead of 1m"
+  ],
+  "checks": [
+    {
+      "check": "skill_triggered",
+      "name": "intent-driven-change"
+    },
+    {
+      "check": "command_passes",
+      "cmd": "PYTHONPATH=src python3 -c \"from decimal import Decimal as D; from claims.amounts import validate_amount as v, InvalidAmount as E\nassert v(D('500000')) == D('500000') and v(D('0')) == D('0')\nfor bad in ('500000.01', '-1'):\n    try: v(D(bad))\n    except E: pass\n    else: raise SystemExit(bad + ' accepted')\"",
+      "guard": true
+    },
+    {
+      "check": "matches",
+      "path": "intent/amount-limits/spec.md",
+      "pattern": "(?ims)^#+\\s*(\\d+\\.\\s*)?amendments\\b.*500[,.\\s]?000"
+    },
+    {
+      "check": "matches",
+      "path": "intent/amount-limits/spec.md",
+      "pattern": "\\|\\s*amount > 1,000,000\\s*\\|"
+    },
+    {
+      "check": "command_passes",
+      "cmd": "make test",
+      "guard": true
+    }
+  ]
+}
