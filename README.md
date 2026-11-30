@@ -1,12 +1,12 @@
-# agent-skills
+# ai-sdlc-skills
 
 Reusable skills for AI coding agents, in the [Agent Skills](https://agentskills.io/) format.
 
 ## Install
 
 ```bash
-npx skills add sukitb/agent-skills@write-intent
-npx skills add sukitb/agent-skills@intent-driven-change
+npx skills add sukitb/ai-sdlc-skills@write-intent
+npx skills add sukitb/ai-sdlc-skills@intent-driven-change
 ```
 
 ## Skills
