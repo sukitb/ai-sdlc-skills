@@ -1,65 +1,66 @@
 ---
 name: write-intent
 description: >
-  Turn an idea, customer feedback, ticket, incident, alert, or scan finding
-  into a one-page intent.md that a product owner can accept and engineering
-  can act on. Use when someone describes a problem or a wish in their own
-  words and wants it written up, or when an automated finding must enter the
-  delivery pipeline. Captures what and why, never how; no code or repository
-  access needed.
+  Turn what a stakeholder asked for (a conversation, chat message, ticket,
+  customer feedback, incident, alert, or scan finding) into a one-page
+  intent.md: what is wanted and why, with each point marked as confirmed by
+  its owner or assumed. Use when someone describes a problem, request, or
+  wish and wants it written up before work starts, or when an automated
+  finding must enter the delivery pipeline. Captures what and why, never how.
 user-invocable: true
 ---
 
 # Write Intent
 
-An intent records what is wanted, why, and under which constraints, in the originator's words. It is the first artifact of a change and the only one a non-engineer writes. Design, tiering, and implementation happen later, from the accepted intent.
+An intent records what is wanted, why, and under which constraints. In practice an engineer writes it from what a product owner, customer, or colleague asked for; the person in this session (the operator) is usually that engineer, not the stakeholder. The intent keeps the stakeholder's words and marks what they confirmed apart from what the operator assumed, so nobody mistakes a guess for a decision.
 
-## 1. Interview
+## 1. Gather
 
-Ask one question at a time, in the originator's language, until each section in §2 has a concrete answer or is an explicit open question. Ask what an analyst would ask:
+Work from what the operator gives you: their own words, a pasted chat or ticket, notes from a meeting. Ask the operator only for what is missing, a few questions at a time, in their language:
 
-- What can you not do today, and when did you last hit it? What evidence exists (ticket, screenshot, report, log)?
+- What can the user not do today, and what evidence exists (ticket, screenshot, report, log)?
 - Who is affected, and how often?
-- What does better look like? Describe what the user does, not what the screen looks like.
-- What must not change (contracts, data, customer systems, other teams)?
-- What is explicitly out of scope?
-- Who approves releasing this beyond the test environment?
+- What does better look like? What the user does, not what the screen looks like.
+- What must not change (contracts, data, other systems or teams)?
+- What is out of scope?
+- Who asked for this, and who decides business questions about it?
 
-Stop interviewing when the answers repeat. Unanswered items become open questions with an owner; do not guess them.
+When the operator does not know an answer, do not guess: record it as an open question for the person who decides, or, if the operator chooses to proceed anyway, as an assumption they made.
 
 ## 2. Write
 
-Use `templates/intent.md`. One page at most. Rules:
+Use `templates/intent.md`. One page at most.
 
-- **Outcome is behaviour.** "Customers see claim status and next step in the portal", not "add a status panel to the right column".
-- **No solution design.** Tables, endpoints, components, and risk tier are decided downstream. If the originator states a solution, record the need behind it as the outcome and the stated solution as an open question.
-- **Evidence is a path or link**, not a summary of it.
-- **Every open question has an owner** and the date asked.
-- **Release** names one person who approves promotion beyond dev. Unknown is allowed; leave it as an open question.
-- **Record** links the external ticket or requirement ID when one exists. Write the intent's commit SHA back to that record after commit.
-- One intent per outcome. Two unrelated outcomes are two intents.
+- **Outcome is behaviour.** "Handlers see claim status and next step", not "add a status panel".
+- **No solution design.** Tables, endpoints, components, and risk tier come later. A solution the stakeholder suggested goes under Open questions; its underlying need goes under Outcome.
+- **Confirmed or assumed.** Every decision in Outcome, Constraints, and Out of scope that did not come straight from the stakeholder is marked `(assumed: <operator>)`. When the stakeholder later confirms it, change the mark to `(confirmed: <name>, <date>)`.
+- **Open questions** name who can answer each one.
+- **Evidence is a path or link**, not a summary.
+- **Release** names who approves using it beyond the test environment; unknown is an open question.
+- **Record** links the external ticket ID when one exists.
+- One intent per outcome.
 
-Show the draft to the originator and apply their corrections before saving.
+Show the draft and apply the operator's corrections.
 
-## 3. Save and accept
+## 3. Accept
 
-- Path: `intent/<slug>/intent.md` in the product repo; `<slug>` is short kebab-case naming the outcome.
-- Commit on a branch and open a PR (or ask the originator's tooling, e.g. a GitHub connector, to do it). The PR is the review.
-- The product owner accepts by merging, or rejects by closing with a reason. Do not add a status field; git history is the status.
+Save it at `intent/<slug>/intent.md` (`<slug>`: short kebab-case naming the outcome). When the operator accepts it, commit it; the commit records the acceptance, so do not add a status field. Do not commit a draft the operator has not accepted.
+
+Open questions do not block acceptance. The operator decides whether to start with them open; they stay visible in the file until answered.
 
 ## 4. Intents from automated sources
 
-When the source is an incident, alert, security scan, or monitoring breach rather than a person:
+When the source is an incident, alert, scan, or monitoring breach:
 
-- Set **Source** to the system and its event ID; put the triggering data (metric, window, threshold, finding) under Problem as evidence.
-- Write the anomaly and its impact as the problem. A proposed fix goes under Open questions, never under Outcome.
-- Open the PR and assign the service owner. An automated intent is never merged by the agent that wrote it.
-- A fix small enough for one PR does not need an intent; it goes straight to code review with the finding linked.
+- **Source** names the system and its event ID; the triggering data (metric, window, threshold, finding) goes under Problem.
+- The anomaly and its impact are the problem. A suspected cause or fix goes under Open questions, never under Outcome.
+- Leave acceptance to the operator or the service owner; an agent never accepts an intent it wrote from an automated source.
+- A fix small enough to review on its own needs no intent; link the finding in the change instead.
 
 ## Anti-patterns
 
 - An intent that is a spec: field lists, endpoints, layouts.
 - "Make it better" outcomes with no observable user action.
-- Open questions without an owner, which nobody will answer.
+- An operator's guess written as if the stakeholder decided it.
 - Two features bundled so one can't ship without the other.
 - Status fields (`Status: approved`) that drift from what git records.

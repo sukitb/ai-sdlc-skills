@@ -10,7 +10,9 @@ user-invocable: true
 
 # Change
 
-Every change moves through committed artifacts (intent, spec, plan, PR with evidence) and people decide at each hand-off. This skill picks the playbook for where the change is now and follows it exactly.
+Every change moves through written artifacts (intent, spec, plan, evidence) with a checkpoint between them where a person decides whether to go on. This skill picks the playbook for where the change is now and follows it exactly.
+
+**The operator** is the person running this session, usually the engineer doing the work. Every checkpoint asks the operator, and a short "accept", "ok", or "go on" is enough. Never ask who holds a role. If the project's agent instructions name reviewers (for example a tech lead for tier 3, a designer for new UI patterns), remind the operator to get their view at that checkpoint; the operator still decides. Business questions belong to whoever the intent says decides them: list them for the operator to ask, and never answer them yourself.
 
 ## 1. Load the project's rules
 
@@ -18,7 +20,7 @@ Before choosing anything, read the project's agent instructions (`CLAUDE.md` or 
 
 ## 2. Pick the playbook
 
-Find the change: the slug the user names, or the current branch, matching `intent/<slug>/`. "Accepted" means merged into the integration branch.
+Find the change: the slug the user names, or the only one under `intent/`. "Accepted" means committed: these playbooks commit an intent or spec only once the operator accepts it, so an uncommitted draft is not accepted.
 
 Take the first row that matches:
 
@@ -26,27 +28,27 @@ Take the first row that matches:
 | --- | --- | --- |
 | 1 | The user names a playbook | that one |
 | 2 | The user says an agent repeated a mistake | `playbooks/correct.md` |
-| 3 | The user asks to review, check, or verify a branch or PR | `playbooks/verify.md` |
-| 4 | No accepted intent, and the change touches rules, contracts, data, or more than one file | none: stop and say an accepted intent is needed (the `write-intent` skill writes one) |
+| 3 | The user asks to review, check, or verify a change | `playbooks/verify.md` |
+| 4 | No accepted intent, and the change touches rules, contracts, data, or more than one file | none: say an accepted intent is needed (the `write-intent` skill writes one) and offer to write it |
 | 5 | Accepted intent, no accepted spec | `playbooks/spec.md` (its first step decides the tier; tier 1 continues into implement) |
 | 6 | Accepted spec | `playbooks/implement.md` |
 
 A one-line fix with no rule, contract, or data change needs no intent: use implement as tier 1.
 
-If two rows could apply or the slug is unclear, stop and ask. Do not guess.
+If two rows could apply or the slug is unclear, ask the operator which. Do not guess.
 
 ## 3. Follow it
 
 - State the playbook and the row that chose it before starting, and again at the top of your final reply: `Playbook: <name> (row <n>: <state>)`.
 - Read the playbook file in full. Copy its steps verbatim as your todo list and do them in order. A step that does not apply stays on the list as `n/a: <reason>`.
 - When a step names a principle, read `principles/<name>.md` before applying it.
-- Stop at every gate a playbook names. A gate is a person's decision; never stand in for them.
+- Stop at every checkpoint and wait for the operator. When they accept, continue in the same session.
 
 ## 4. Always
 
-- Never answer an open question assigned to someone else; carry it forward with its owner.
-- Never approve or merge your own work.
-- Promotion beyond dev needs the approver named in the intent's Release line. `templates/hooks/release-gate.sh` enforces it as a `PreToolUse` hook.
+- Never answer an open question that belongs to someone else; keep it visible with who can answer it. If the operator chooses to proceed on an assumption, record it as theirs.
+- Use the project's own way of integrating work (branches, pull requests, or none); these playbooks do not require one.
+- Use beyond the test environment needs the approval named in the intent's Release line, relayed by the operator. `templates/hooks/release-gate.sh` enforces it as a `PreToolUse` hook.
 - Shared formats and terms live in `intent/GLOSSARY.md` (`templates/GLOSSARY.md`); reference them, never re-decide them.
 
 ## Principles

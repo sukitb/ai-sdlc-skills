@@ -6,7 +6,7 @@ Status: v2. Combines Anthropic's [AI-native SDLC playbook](https://claude.com/re
 
 | Skill | Invoked | Role |
 | --- | --- | --- |
-| `write-intent` | by the model from plain language | The originator (often a PO) describes a problem; the skill writes `intent.md`. |
+| `write-intent` | by the model from plain language | The operator (usually the engineer) relays what a stakeholder asked; the skill writes `intent.md`, marking confirmed and assumed decisions. |
 | `change` | only by a person typing `/change` (`disable-model-invocation: true`) | Router. Picks one playbook from the repo state and the request, then follows its steps verbatim. |
 
 Playbooks inside `change`: `spec`, `implement`, `verify`, `correct`. Principles inside `change/principles/` are short single-rule files the playbooks cite by name.
@@ -14,19 +14,19 @@ Playbooks inside `change`: `spec`, `implement`, `verify`, `correct`. Principles 
 ```mermaid
 flowchart TD
   SRC[idea / ticket / alert / scan] --> WI["write-intent"]
-  WI --> G1{PO merges intent}
+  WI --> G1{operator accepts intent}
   G1 --> R["/change: router"]
   R -->|accepted intent, no spec| PS[spec]
   R -->|accepted spec, or tier 1| PI[implement]
   R -->|review an open PR| PV[verify]
   R -->|same mistake again| PC[correct]
-  PS --> G2{PO merges spec}
-  PI --> G3{engineer accepts plan}
+  PS --> G2{operator accepts spec}
+  PI --> G3{operator accepts plan}
   G3 --> B[build + prove it works]
   B --> CI[CI: lint, types, tests, hooks]
   CI --> PV
   PV --> EV[run-proven findings + evidence]
-  EV --> G4{code owner}
+  EV --> G4{operator}
   G4 -->|repeated finding| PC
   PC --> CI
   G4 --> G5{release approver, enforced by hook}
@@ -38,7 +38,7 @@ flowchart TD
 The agent does not improvise a process. Selection follows a fixed table over repo state and the user's request; the user can name a playbook (`/change verify`); ambiguous state means stop and ask. The chosen playbook and the reason are stated up front and in the final reply. Once chosen, the playbook's steps become the todo list verbatim; a step that does not apply is kept as `n/a: <reason>`.
 
 ### 2. Verify is adversarial and run-proven (from pstack `/interrogate`)
-Restate the intent (intent + spec rules + acceptance + plan). Spawn several independent adversaries, different models where available, each in its own copy of the branch, with one brief: break this change against the intent; prove each finding with a run; leave out anything not run. The lead reruns every finding and keeps those whose output shows a break of the spec or intent (a user-reachable crash breaks the intent even when the spec is silent). Judgment rules from `REVIEW.md` count when cited by location. Style, naming, and CI-enforced issues are not reported. Each kept finding names the check that would catch it next time. Verify never edits, approves, merges, or fixes. Cost: one session per adversary, so tier 2–3 by default.
+Restate the intent (intent + spec rules + acceptance + plan). Spawn several independent adversaries, different models where available, each in its own copy of the code, with one brief: break this change against the intent; prove each finding with a run; leave out anything not run. The lead reruns every finding and keeps those whose output shows a break of the spec or intent (a user-reachable crash breaks the intent even when the spec is silent). Judgment rules from `REVIEW.md` count when cited by location. Style, naming, and CI-enforced issues are not reported. Each kept finding names the check that would catch it next time. Verify never edits, approves, merges, or fixes. Cost: one session per adversary, so tier 2–3 by default.
 
 ### 3. Plan stays, shaped to catch a wrong direction early
 poteto does not plan ("the best spec is code"); his codebase constrains agents enough that review is mostly evidence. Our environment still needs people to see what the agent will do before tokens go into implementation, and a plan is the baseline the diff is checked against. The plan borrows pstack's tools to stay short:
@@ -55,13 +55,16 @@ Reading 1–2 tells a person in minutes whether the direction is right. Tier 1 h
 A mistake corrected twice is fixed at the highest level that works: architecture or API shape, then types, then a lint or CI check whose error names the fix, then a behaviour test, and prose last, for judgment calls only. Each new check is proven to fail on a real past mistake. The agent instructions file keeps a rule → enforcer table. `REVIEW.md` holds only judgment rules, each with an owner and what enforces it.
 
 ### 5. Kept from the playbook
-Every stage ends in a committed artifact the next stage reads (intent, spec, plan, PR with evidence). People decide at each gate. The author never approves its own change. Promotion beyond dev needs the approver named in the intent, enforced by a hook. Tiers decide how much is written before code: tier 1 (UI, wording, format) none; tier 2 (logic, API) spec and plan; tier 3 (schema, data, integrations) adds compatibility and rollback.
+Every stage ends in a committed artifact the next stage reads (intent, spec, plan, evidence). The operator decides at each checkpoint. The author never approves its own change. Promotion beyond dev needs the approver named in the intent, enforced by a hook. Tiers decide how much is written before code: tier 1 (UI, wording, format) none; tier 2 (logic, API, new data stores) spec and plan; tier 3 (changing existing data, schemas, or contracts that are relied on) adds compatibility and rollback.
 
 ### 6. Automation last
 Don't automate a bad loop. CI-triggered stages (spec on intent merge, scheduled verification) come after verify and correct work by hand.
 
 ### 7. Project baseline: the default when a spec is silent
-Agents fill gaps in a spec with guesses, especially in frontend behaviour, but writing basics into every spec buries the business rules. Each project keeps policy skills (e.g. `ui-baseline`) listed in its agent instructions; `/change` reads them before routing. Specs state only departures. Implement plans list every UI state and the screen whose pattern they copy; without a prototype, a known pattern copies the closest screen and a new pattern gets a prototype a designer or PO sees first. Verify attacks the baseline states. Rules move from the baseline into components, lint, or tests as they get enforced. Not evaluated yet: needs a web fixture.
+Agents fill gaps in a spec with guesses, especially in frontend behaviour, but writing basics into every spec buries the business rules. Each project keeps policy skills (e.g. `ui-baseline`) listed in its agent instructions; `/change` reads them before routing. Specs state only departures. Implement plans list every UI state and the screen whose pattern they copy; without a prototype, a known pattern copies the closest screen and a new pattern gets a prototype the operator sees first. Verify attacks the baseline states. Rules move from the baseline into components, lint, or tests as they get enforced. Not evaluated yet: needs a web fixture.
+
+### 8. The operator decides; roles are optional
+The first greenfield trial (solo engineer, omp) stalled on role gates: the agent asked who the engineer and tech lead were, and treated "merged into main by the PO" as acceptance. In practice the engineer runs everything and relays business answers. Now the person running the session (the operator) decides every checkpoint with a short "accept". Stakeholders own business answers; the intent marks each decision confirmed (by whom) or assumed (by the operator), and the agent never answers for them. Reviewers named in the project's agent instructions are reminders, not gates. No branch or pull-request mechanics are required: an intent or spec is committed once the operator accepts it, so committed means accepted. Tier 3 covers changes to existing data or contracts others rely on; a new store, including a new project, is tier 2.
 
 ## Tests (principles)
 

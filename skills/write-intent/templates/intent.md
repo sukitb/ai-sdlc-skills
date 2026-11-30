@@ -1,12 +1,12 @@
 # Intent: <slug>
 
-Author: <name, team> · Source: <person | ticket ID | alert/incident/scan ID> · Record: <external ID or none>
+Author: <operator> · Asked by: <stakeholder, team> · Source: <conversation | ticket ID | alert/incident/scan ID> · Record: <external ID or none>
 
 ## Problem
 <What the user saw, when, and where the evidence is (report, ticket, screenshot path, metric link).>
 
 ## Outcome
-<What the user can do afterwards. Behaviour, not layout.>
+<What the user can do afterwards. Behaviour, not layout. Mark anything not from the stakeholder: (assumed: <operator>).>
 
 ## Affected
 - Users:
@@ -15,15 +15,15 @@ Author: <name, team> · Source: <person | ticket ID | alert/incident/scan ID> ·
 - Environments:
 
 ## Constraints
-- <Contracts, data, or customer systems that must not change.>
+- <What must not change.> <(confirmed: <name>, <date>) | (assumed: <operator>)>
 
 ## Out of scope
 - <item>
 
 ## Open questions
-| Question | Owner | Asked | Answer |
-| --- | --- | --- | --- |
+| Question | Who can answer | Answer |
+| --- | --- | --- |
 
 ## Release
 - Target environment:
-- Promotion approved by: <name> — <not yet / date>
+- Approved for use beyond test by: <name> — <not yet / date>

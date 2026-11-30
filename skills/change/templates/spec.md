@@ -14,7 +14,7 @@ Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning>
 2.
 
 ## 4. Concerns
-| Policy | Conflict | Owner | Resolution |
+| Concern | Why it needs a decision | Who decides | Decision |
 | --- | --- | --- | --- |
 
 ## 5. Compatibility (tier 3)
@@ -32,4 +32,4 @@ Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning>
 - Docs updated after release:
 
 ## Amendments
-<Appended after acceptance: date · PR · what changed · why · what the user sees differently.>
+<Appended after acceptance: date · what changed · why · who decided · what the user sees differently.>

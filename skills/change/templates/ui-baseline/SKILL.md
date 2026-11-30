@@ -14,7 +14,7 @@ Owner: <design or frontend lead>. Applies to every screen unless its spec states
 ## Without a prototype
 
 - A screen whose pattern already exists in the app copies the closest existing screen and its components. Name that screen in the plan.
-- A new pattern gets a small throwaway prototype, and the designer or product owner sees it before the build.
+- A new pattern gets a small throwaway prototype that the operator (and a designer, if the project names one) sees before the build.
 - Never invent a component that the design system already provides.
 
 ## Defaults

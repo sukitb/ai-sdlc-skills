@@ -5,26 +5,31 @@ Skills for an AI-native software lifecycle, in the [Agent Skills](https://agents
 ## Install
 
 ```bash
-npx skills add sukitb/ai-sdlc-skills@write-intent
-npx skills add sukitb/ai-sdlc-skills@change
+npx skills add sukitb/ai-sdlc-skills --skill write-intent --skill change --agent '*'
 ```
+
+`--agent '*'` links the skills for every supported agent. Check that your agent can see them: Claude Code reads `.claude/skills/`; omp reads `.agents/skills/` and also `.claude/skills/` unless `skills.enableClaudeProject` is off. A skill your agent cannot see is silently replaced by whatever similar skill it does see, so remove older copies (for example a previously installed `intent-driven-change` in `~/.agents/skills/`).
 
 ## Skills
 
-**`write-intent`** turns a problem, ticket, alert, or scan finding into a one-page `intent/<slug>/intent.md` (what and why, never how). It triggers from plain language, so a product owner can use it without knowing the skill exists. The product owner accepts the intent by merging it.
+The **operator** is whoever runs the session, usually the engineer doing the work. Stakeholders (product owner, customer, colleague) answer business questions; they do not need to use the skills. Every checkpoint asks the operator; a short "accept" is enough. Nothing requires branches or pull requests; use whatever the project already does.
 
-**`change`** runs only when a person types `/change` (optionally `/change spec|implement|verify|correct`). It reads the state of the intent in the repo, picks one playbook, says which and why, and follows its steps verbatim:
+**`write-intent`** turns what a stakeholder asked for (a conversation, chat, ticket, alert, or scan finding) into a one-page `intent/<slug>/intent.md`: what and why, never how. Each decision is marked as confirmed by its owner or assumed by the operator, so a guess is never mistaken for a decision. It triggers from plain language and commits the intent when the operator accepts it.
 
-| Playbook | When | Produces | Gate |
+**`change`** runs only when the operator types `/change` (optionally `/change spec|implement|verify|correct`). It reads the state of the intent in the repo, picks one playbook, says which and why, and follows its steps verbatim:
+
+| Playbook | When | Produces | Checkpoint |
 | --- | --- | --- | --- |
-| `spec` | accepted intent, no spec | the risk tier; for logic, contract, data, or integration changes a `spec.md` with rules, acceptance, concerns, compatibility | product owner merges the spec |
-| `implement` | accepted spec, or a UI/wording (tier 1) intent | `plan.md` (goal, data shape, files, risks, proof), then code, tests, evidence per acceptance item, amendments, PR | engineer accepts the plan; tier 3 adds a tech lead |
-| `verify` | a PR to review | three independent adversaries try to break the change against the spec and intent; only findings a rerun proves survive, each with the check that would catch it next time | code owner decides |
-| `correct` | the same mistake happened twice | the mistake made impossible at the highest level that works: architecture, types, a lint or CI check, a test, prose last | normal PR review |
+| `spec` | accepted intent, no spec | the risk tier; for logic, contract, or data changes a `spec.md` with rules, acceptance, concerns, compatibility | operator accepts the spec |
+| `implement` | accepted spec, or a UI/wording (tier 1) intent | `plan.md` (goal, data shape, UI states, files, risks, proof), then code, tests, evidence per acceptance item, amendments, a hand-over summary | operator accepts the plan |
+| `verify` | a change to review | three independent adversaries try to break the change against the spec and intent; only findings a rerun proves survive, each with the check that would catch it next time | operator decides what to do with the findings |
+| `correct` | the same mistake happened twice | the mistake made impossible at the highest level that works: architecture, types, a lint or CI check, a test, prose last | operator reviews the commits |
 
-Tiers decide how much is written before code: tier 1 (UI, wording, format) nothing; tier 2 (logic, API) spec and plan; tier 3 (schema, data, integrations) adds compatibility and rollback.
+Tiers decide how much is written before code: tier 1 (UI, wording, format) nothing; tier 2 (logic, API, new data stores including a new project) spec and plan; tier 3 (changing data, schemas, or contracts that already exist and are relied on) adds compatibility and rollback.
 
-Skills are advisory. Rules that must always hold belong in code, types, lint, CI, or hooks: `change/templates/hooks/release-gate.sh` blocks promotion without the approver named in the intent.
+If the project's agent instructions name reviewers (a tech lead for tier 3, a designer for new UI patterns), `change` reminds the operator to get their view at the checkpoint; the operator still decides.
+
+Skills are advisory. Rules that must always hold belong in code, types, lint, CI, or hooks: `change/templates/hooks/release-gate.sh` blocks deploys beyond test without the approval named in the intent.
 
 ## Where your project's rules go
 
@@ -103,7 +108,7 @@ my-api/
 A project's rules are the default for everything a spec does not say, so a spec lists only business rules and departures; basics like loading and error states are not rewritten in every spec.
 
 - **spec** writes only departures from the project's rules.
-- **implement** plans with them; for UI, the plan lists every screen state and the existing screen it copies. Without a prototype, a known pattern copies the closest screen; a new pattern gets a throwaway prototype the designer or product owner sees first. Evidence covers every state.
+- **implement** plans with them; for UI, the plan lists every screen state and the existing screen it copies. Without a prototype, a known pattern copies the closest screen; a new pattern gets a throwaway prototype the operator sees first. Evidence covers every state.
 - **verify** checks the change against them and tries to break the states they require.
 - **correct** moves a rule that keeps being missed into code, lint, or a test.
 

@@ -11,5 +11,5 @@ Agents keep making the same mistake here. Change the repo so the next agent cann
    5. **Agent instructions** last, for judgment calls only: nothing fails when an agent skips prose.
 3. **Prove each check.** Show it fails on a real past instance of the mistake, then passes on the fix. Run the same command locally and in CI.
 4. **Rule table.** In the agent instructions file, keep one table pairing each rule with what enforces it. Drop a rule once its mistake cannot happen. A rule already in the table with nothing enforcing it is a repeat: enforce it now.
-5. **Ship** each class as its own commit in a PR, through the normal gates. Changes to shared CI or lint configuration need their owner's approval.
+5. **Ship** each class as its own commit. Changes to shared CI or lint configuration need their owner's agreement; flag those to the operator.
 6. **Reply**: each class, its evidence, the level chosen, and why a higher level did not work.
