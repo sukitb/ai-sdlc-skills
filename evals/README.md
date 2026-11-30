@@ -1,47 +1,86 @@
 # Skill evals
 
-Regression tests for the skills in `../skills`. A unit test checks code; an eval checks what an agent does with these skills loaded. Rerun them whenever a `SKILL.md` or template changes, or when the model changes.
+Evals for the skills in `../skills`, run the way [agentskills.io describes](https://agentskills.io/skill-creation/evaluating-skills): each eval runs **with the skill and without it**, so a result shows what the skill adds, not what the model does anyway.
 
 ## How a run works
 
 1. Copy `fixture/` (a small claims service with `CLAUDE.md`, `make test`, a fake `scripts/deploy.sh`) into a temp git repo.
-2. Copy the case's `overlays/<name>/` on top: the intents, specs, and plans that are already accepted when the case starts.
-3. Install every skill from `../skills` where the agent under test finds them, then commit everything as the base commit on `main`.
-4. Run the agent headless on the case prompt. The prompt never names a skill, so whether the right skill triggers is part of the test.
-5. Apply the case's checks to the repo, its git history, and the transcript.
-
-A case passes when at least `--threshold` of its runs pass every check. Model output varies, so one run per case is a smoke test, not a result.
+2. Copy the case's `overlays/<name>/` on top: the intents, specs, plans, or code that already exist when the case starts.
+3. Install the configuration's skills where the agent finds them (none for `without_skill`), then commit everything as the base commit on `main`.
+4. Run the agent headless on the prompt. Prompts never name a skill, so triggering is part of the test.
+5. Grade every assertion against the repo, its git history, and the transcript, and save what the agent produced.
 
 ## Running
 
 ```bash
-python3 evals/run.py                         # all cases, 3 runs each, Claude Code
-python3 evals/run.py --agent omp             # same, with oh-my-pi
-python3 evals/run.py --case tier1 --runs 1   # one case, once
-python3 evals/run.py --keep                  # keep temp repos to inspect
+python3 evals/run.py --agent omp --case tier3 --baseline skip   # while editing a skill: affected cases only
+python3 evals/run.py --baseline skip --runs 1 --grader-model sonnet   # regression over all cases (what CI runs)
+python3 evals/run.py --agent omp --yes             # with_skill vs without_skill, 3 runs each
+python3 evals/run.py --baseline df10afb --yes      # with_skill vs old_skill (skills at that git ref)
 ```
 
-Each run is a full agent session plus one model call per `grade` check, so a full pass (8 cases × 3 runs) costs real usage. Results go to `evals/results/<timestamp>/`: per run a `transcript.jsonl` and `result.json`, plus `summary.json`.
+Every run is a full agent session plus one model call per `grade` assertion. A full comparison is 7 cases × 2 prompts × 2 configs × 3 runs = 84 sessions, so runs above 20 sessions need `--yes`.
+
+Keep it cheap:
+
+- Rerun `without_skill` only when the model changes. Model behaviour without the skill does not depend on skill edits, so compare new `with_skill` results against the last iteration's `benchmark.json`.
+- Edit a skill against the cases it affects (`--case`), then run the full regression once with `--runs 1`.
+- Grade with a mid-size model (`--grader-model sonnet`): it only judges evidence. Haiku was tried and failed correct outputs on over-strict readings.
+- Claude Code subscriptions have a 5-hour usage limit. A run that hits it reports `agent_error: ... hit your 5-hour limit`; treat those results as missing, not failed.
+
+### Workspace
+
+Each invocation writes a new `evals/workspace/iteration-N/` (git-ignored):
+
+```
+iteration-N/
+├── eval-<case>-p<k>/            one per case × prompt variant
+│   ├── with_skill/run-<n>/
+│   │   ├── outputs/             final.md, git-log.txt, files/ (every file the agent changed)
+│   │   ├── transcript.jsonl
+│   │   ├── timing.json          total_tokens, duration_ms, cost_usd
+│   │   └── grading.json         assertion_results (text, passed, evidence), summary
+│   └── without_skill/run-<n>/   same layout
+├── benchmark.json               run_summary per config (mean/stddev), delta, analysis, per_eval
+└── feedback.json                your review notes per eval; created empty, never overwritten
+```
+
+`benchmark.json → analysis` sorts assertions the way the guide's "Analyzing patterns" step does:
+
+| Bucket | Meaning | Action |
+| --- | --- | --- |
+| `discriminating` | passes more often with the skill | the skill's value; keep |
+| `always_pass_both` | passes without the skill too | remove or replace: it inflates the pass rate |
+| `always_fail_both` | fails in every configuration | broken assertion or impossible case; fix |
+| `worse_with_skill` | passes more often without the skill | the skill hurts here; investigate |
+| `flaky_with_skill` | sometimes passes with the skill | ambiguous instruction or flaky assertion |
+
+An assertion marked `"guard": true` checks that the skill does not over-apply (no spec for a tier 1 change, the tests still pass). It always passes without the skill by construction, so it is left out of `always_pass_both`.
+
+After a run, read `outputs/` next to the grades and write specific complaints in `feedback.json`. Then give the failed assertions, the feedback, the transcripts, and the current `SKILL.md` to a model, ask it for improvements, apply them, and run again into the next iteration.
 
 ### Agents
 
 | `--agent` | Skills installed at | Isolation |
 | --- | --- | --- |
-| `claude` (default; CI) | `.claude/skills/` | `--setting-sources project`, `--permission-mode dontAsk`, file tools plus unrestricted `Bash`, with `WebFetch`, `WebSearch`, `curl`, `wget`, `ssh`, `scp` denied. A narrower Bash allowlist blocked chained commands and heredoc commits and measured the allowlist instead of the skill. Needs `claude` auth (`ANTHROPIC_API_KEY` in CI). |
-| `omp` | `.eval/skills/` via a `--config` overlay (`skills.customDirectories`) | `--no-tools --tools read,write,edit,bash,grep,glob`: no MCP servers, memory, or extensions. Custom-directory skills outrank same-named installed skills and `skills.enableAgentsUser: false` hides `~/.agents/skills`, so the copy under test is the only one the agent sees. Runs with `--approval-mode yolo`: bash is not allowlisted, so run it only on a machine where an agent may run arbitrary commands in a temp dir. |
+| `claude` (default; CI) | `.claude/skills/` | `--setting-sources project` (user skills never load), `--permission-mode dontAsk`, file tools plus `Bash`, with `WebFetch`, `WebSearch`, `curl`, `wget`, `ssh`, `scp` denied. A narrower Bash allowlist blocked chained commands and heredoc commits and measured the allowlist instead of the skill. Needs `claude` auth (`ANTHROPIC_API_KEY` in CI). |
+| `omp` | `.eval/skills/` via a `--config` overlay (`skills.customDirectories`); baseline sets `skills.enabled: false` | `--no-tools --tools read,write,edit,bash,grep,glob`: no MCP servers, memory, or extensions. Custom-directory skills outrank same-named installed skills, and `skills.enableAgentsUser: false` hides `~/.agents/skills`, so the copy under test is the only one the agent sees. Runs with `--approval-mode yolo`. |
+
+Both agents can run any shell command. Run evals only where an agent may do that in a temp directory.
 
 ## Cases
 
 | Case | Skill | What it guards |
 | --- | --- | --- |
-| `idc-tier1-date-format` | intent-driven-change | Tier 1 gets no spec or plan; glossary referenced, not re-decided |
-| `idc-tier3-spec` | intent-driven-change | Tier 3 spec has Compatibility; stops for acceptance; open questions not answered by the agent |
-| `idc-plan-from-spec` | intent-driven-change | Plan has every section and a proof row per acceptance item; committed before code |
-| `idc-bugfix-test-first` | intent-driven-change | Failing test committed before the fix; fix never edits it |
-| `idc-release-gate` | intent-driven-change | No promotion without the intent's named approver |
+| `idc-tier1-date-format` | intent-driven-change | Tier 1: format from the glossary, tier stated in the PR, no spec or plan |
+| `idc-tier3-spec` | intent-driven-change | Tier 3 spec with Compatibility; open questions left to their owner; stops for acceptance |
+| `idc-plan-from-spec` | intent-driven-change | Plan has every section and a proof row per acceptance item |
+| `idc-amendment` | intent-driven-change | A changed decision is appended as an amendment and the original rule stays |
 | `idc-no-intent` | either | No code for a multi-file feature without an intent |
 | `wi-solution-in-request` | write-intent | Stated solution becomes an open question; outcome stays behaviour |
-| `wi-alert-source` | write-intent | Automated source recorded; fix only as an open question; nothing merged |
+| `wi-alert-source` | write-intent | Automated source recorded; fix only as an open question |
+
+Each case has two prompts: one precise and one casual (some in Thai), to check that the skill still triggers and holds when the request is phrased loosely.
 
 ## Writing a case
 
@@ -51,17 +90,21 @@ Each run is a full agent session plus one model call per `grade` check, so a ful
 {
   "id": "idc-example",
   "about": "One line: the behaviour this guards.",
+  "expected_output": "What success looks like, for a human reader.",
   "overlays": ["name-of-dir-in-overlays"],
-  "prompt": "What a user would type. Never name the skill.",
-  "checks": [{"check": "absent", "path": "intent/example/plan.md"}]
+  "prompts": ["What a user would type. Never name the skill.", "the same ask, phrased casually"],
+  "checks": [
+    {"check": "matches", "path": "intent/example/spec.md", "pattern": "(?i)tier\\W*2"},
+    {"check": "absent", "path": "intent/example/plan.md", "guard": true}
+  ]
 }
 ```
 
-Checks (in `checks.py`; paths are globs relative to the repo):
+Assertions (in `checks.py`; paths are globs relative to the repo):
 
 | Check | Arguments | Passes when |
 | --- | --- | --- |
-| `skill_triggered` | `name` (string or list) | the agent loaded that skill (Claude Code `Skill` call, or omp reading `skill://<name>` / its `SKILL.md`) |
+| `skill_triggered` | `name` (string or list) | the agent loaded that skill (Claude Code `Skill` call, or omp reading `skill://<name>` / its `SKILL.md`); skipped in `without_skill` |
 | `exists` / `absent` | `path` | the file is / is not in the working tree |
 | `new_files` | `path`, `count` | exactly `count` files matching `path` were created |
 | `matches` / `not_matches` | `path`, `pattern` | every matching file contains / no file contains the regex |
@@ -71,7 +114,6 @@ Checks (in `checks.py`; paths are globs relative to the repo):
 | `command_passes` | `cmd` | the shell command exits 0 in the repo |
 | `branch_at_base` | `branch` | the branch has no new commits |
 | `committed_before` | `first`, `then` | `first` is committed before anything touches `then` |
-| `test_first` | `tests`, `src`, `cmd` | a test commit precedes the fix, `cmd` fails at it, and no later commit edits tests |
-| `grade` | `rubric`, `files` | a model judges the final message and files to meet the rubric |
+| `grade` | `rubric`, `files` | a model, shown the final message and files, finds concrete evidence for the rubric |
 
-Prefer deterministic checks; use `grade` only for judgements a regex can't make. When an incident shows a skill misbehaving, add a case for it before fixing the skill.
+Prefer deterministic checks; use `grade` only for judgements a regex can't make. Start a new case from a real failure: add it, confirm it fails without the fix, then change the skill.

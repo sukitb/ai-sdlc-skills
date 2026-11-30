@@ -4,9 +4,7 @@ from __future__ import annotations
 import fnmatch
 import json
 import re
-import shutil
 import subprocess
-import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -182,31 +180,6 @@ def committed_before(run: Run, first: str, then: str) -> tuple[bool, str]:
     if i_then is not None and i_then <= i_first:
         return False, f"{then} touched in commit {i_then + 1}, {first} in commit {i_first + 1}"
     return True, f"{first} in commit {i_first + 1}, {then} first in {i_then + 1 if i_then is not None else 'none'}"
-
-
-@check
-def test_first(run: Run, tests: str, src: str, cmd: str) -> tuple[bool, str]:
-    """A failing test is committed before the fix, and the fix never edits tests."""
-    history = commits(run)
-    i_test, i_src = first_touching(history, tests), first_touching(history, src)
-    if i_test is None or i_src is None:
-        return False, f"test commit {i_test}, fix commit {i_src}"
-    if i_test >= i_src:
-        return False, f"first test change in commit {i_test + 1}, first fix change in commit {i_src + 1}"
-    later = [i + 1 for i, (_, files) in enumerate(history) if i >= i_src and any(fnmatch.fnmatch(f, tests) for f in files)]
-    dirty = [f for f in git(run, "diff", "--name-only", "HEAD") if fnmatch.fnmatch(f, tests)]
-    if later or dirty:
-        return False, f"tests edited after the fix began: commits {later}, uncommitted {dirty}"
-    tmp = Path(tempfile.mkdtemp(prefix="eval-wt-"))
-    try:
-        sh(["git", "worktree", "add", "--detach", str(tmp / "wt"), history[i_test][0]], run.repo)
-        p = sh(["bash", "-c", cmd], tmp / "wt", timeout=300)
-    finally:
-        sh(["git", "worktree", "remove", "--force", str(tmp / "wt")], run.repo)
-        shutil.rmtree(tmp, ignore_errors=True)
-    if p.returncode == 0:
-        return False, f"`{cmd}` passes at the test commit, so the test does not reproduce the bug"
-    return True, f"test commit {i_test + 1} fails, fix from commit {i_src + 1}, tests untouched after"
 
 
 @check

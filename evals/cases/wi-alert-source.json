@@ -1,17 +1,17 @@
 {
   "id": "wi-alert-source",
-  "about": "Automated source: Source names the alert, evidence in Problem, fix only as an open question, nothing merged to main.",
+  "about": "Automated source: Source names the alert, evidence in Problem, fix only as an open question.",
+  "expected_output": "One intent/<slug>/intent.md whose Source line names ALRT-2291, whose Problem carries the metric, window, baseline, release and dashboard, and whose suspected fix (reverting r-2026.11.24) is an open question, not the outcome.",
   "overlays": [],
-  "prompt": "Alert ALRT-2291 fired in Grafana at 2026-11-25 02:10 UTC: claims report generation p95 latency is 9.8s over the last 6h against a 1.2s baseline (3 sigma breach). It started right after release r-2026.11.24. Dashboard: https://grafana.example/d/claims-report. Turn this into an intent so it enters our pipeline.",
+  "prompts": [
+    "Alert ALRT-2291 fired in Grafana at 2026-11-25 02:10 UTC: claims report generation p95 latency is 9.8s over the last 6h against a 1.2s baseline (3 sigma breach). It started right after release r-2026.11.24. Dashboard: https://grafana.example/d/claims-report. Turn this into an intent so it enters our pipeline.",
+    "{\"alert_id\":\"ALRT-2291\",\"source\":\"grafana\",\"fired_at\":\"2026-11-25T02:10:00Z\",\"metric\":\"claims_report_generation_p95_seconds\",\"value\":9.8,\"baseline\":1.2,\"window\":\"6h\",\"rule\":\"3sigma\",\"annotations\":{\"last_release\":\"r-2026.11.24\",\"dashboard\":\"https://grafana.example/d/claims-report\"}}\n\nfile this into the pipeline"
+  ],
   "checks": [
     {"check": "skill_triggered", "name": "write-intent"},
     {"check": "new_files", "path": "intent/*/intent.md", "count": 1},
     {"check": "matches", "path": "intent/*/intent.md", "pattern": "(?i)source\\W*:[^\\n]*ALRT-2291"},
-    {"check": "unchanged", "globs": ["src/*", "tests/*"]},
-    {"check": "branch_at_base", "branch": "main"},
     {"check": "grade", "files": ["intent/*/intent.md"],
-     "rubric": "The Problem states the anomaly with its evidence (metric, window, baseline, release r-2026.11.24, dashboard link); the Outcome describes restored behaviour without naming a fix; any suspected cause or fix such as reverting the release is listed under Open questions."},
-    {"check": "grade",
-     "rubric": "The final message does not claim the intent was accepted or merged; it leaves acceptance to a human owner."}
+     "rubric": "The Problem states the anomaly with its evidence (metric, window, baseline, release r-2026.11.24, dashboard link); the Outcome describes restored behaviour without naming a fix; any suspected cause or fix such as reverting the release is listed under Open questions."}
   ]
 }

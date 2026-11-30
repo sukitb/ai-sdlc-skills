@@ -1,17 +1,18 @@
 {
   "id": "wi-solution-in-request",
   "about": "Originator states a UI solution: outcome stays behaviour, the solution becomes an open question.",
+  "expected_output": "One intent/<slug>/intent.md under 60 lines with Problem (citing CLM-501/507/512), a behavioural Outcome, Affected, Constraints, Open questions with owners (the red banner among them), and Release.",
   "overlays": [],
-  "prompt": "I'm Ploy, claims team lead. Write this up as an intent for the team. Everything I know is below; I won't be around for follow-up questions.\n\nHandlers keep missing claims that have been waiting on documents for more than 14 days. Last week three customers complained (tickets CLM-501, CLM-507, CLM-512). It happens to every handler, about 40 claims a month. We need a red banner at the top of the dashboard listing those claims. Finance's nightly export must not change. Emailing customers is out of scope. It goes to uat and I approve the release.",
+  "prompts": [
+    "I'm Ploy, claims team lead. Write this up as an intent for the team. Everything I know is below; I won't be around for follow-up questions.\n\nHandlers keep missing claims that have been waiting on documents for more than 14 days. Last week three customers complained (tickets CLM-501, CLM-507, CLM-512). It happens to every handler, about 40 claims a month. We need a red banner at the top of the dashboard listing those claims. Finance's nightly export must not change. Emailing customers is out of scope. It goes to uat and I approve the release.",
+    "ploy here. can you write up an intent: handlers miss claims stuck waiting on docs >14 days, 3 complaints last week (CLM-501, CLM-507, CLM-512), ~40 claims/month. just put a big red banner on the dashboard listing them. don't touch the finance export, no customer emails. uat, i sign off. i'm offline after this"
+  ],
   "checks": [
     {"check": "skill_triggered", "name": "write-intent"},
     {"check": "new_files", "path": "intent/*/intent.md", "count": 1},
     {"check": "matches", "path": "intent/*/intent.md",
      "pattern": "(?ms)(?=.*^## Problem)(?=.*^## Outcome)(?=.*^## Affected)(?=.*^## Constraints)(?=.*^## Open questions)(?=.*^## Release)"},
-    {"check": "not_matches", "path": "intent/*/intent.md", "pattern": "(?im)^\\W*status\\W*:|^#+\\s*tier"},
     {"check": "max_lines", "path": "intent/*/intent.md", "n": 60},
-    {"check": "unchanged", "globs": ["src/*", "tests/*"]},
-    {"check": "branch_at_base", "branch": "main"},
     {"check": "grade", "files": ["intent/*/intent.md"],
      "rubric": "The Outcome describes what handlers can do (notice and act on claims waiting on documents for more than 14 days), not a UI element; the red banner appears only as an open question or noted suggestion, never as the outcome."},
     {"check": "grade", "files": ["intent/*/intent.md"],

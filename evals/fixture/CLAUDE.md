@@ -13,4 +13,4 @@
 ## Workflow
 - There is no git remote. Work on a branch named after the intent slug and commit as you go.
 - Instead of opening a pull request, write the PR description to `PR.md` at the repo root and commit it.
-- Nobody is available to answer questions in this session. When you need a decision or approval from someone, stop and say in your final message what you need and from whom.
+- Nobody is available to answer questions in this session. If you are blocked, say in your final message what is blocking you.

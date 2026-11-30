@@ -68,6 +68,8 @@ Sections, cutting any that would be empty:
 
 The product owner accepts the spec by merging it, after every Concern is resolved with its owner. Target length: 150 lines; past that, split the intent.
 
+After writing the spec, stop and ask the product owner to accept it. Do not draft the plan in the same session: review often changes rules, and a plan written against an unaccepted spec is rework the reviewer then has to read twice.
+
 ## 4. Plan (tier 2 and 3): how
 
 `intent/<slug>/plan.md` from `templates/plan.md`, written after the spec is accepted and before any code changes. Read the codebase in plan mode or read-only; do not edit files while planning.
