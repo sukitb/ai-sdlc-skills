@@ -1,0 +1,78 @@
+# Workflow concept
+
+Status: v2. Combines Anthropic's [AI-native SDLC playbook](https://claude.com/resources/articles/the-ai-native-sdlc-playbook) (artifacts and human gates) with Lauren Tan's (poteto) [pstack](https://github.com/cursor/plugins/tree/main/pstack) structure (router, playbooks, principles, run-proven review, corrections encoded as checks).
+
+## Shape
+
+| Skill | Invoked | Role |
+| --- | --- | --- |
+| `write-intent` | by the model from plain language | The originator (often a PO) describes a problem; the skill writes `intent.md`. |
+| `change` | only by a person typing `/change` (`disable-model-invocation: true`) | Router. Picks one playbook from the repo state and the request, then follows its steps verbatim. |
+
+Playbooks inside `change`: `spec`, `implement`, `verify`, `correct`. Principles inside `change/principles/` are short single-rule files the playbooks cite by name.
+
+```mermaid
+flowchart TD
+  SRC[idea / ticket / alert / scan] --> WI["write-intent"]
+  WI --> G1{PO merges intent}
+  G1 --> R["/change: router"]
+  R -->|accepted intent, no spec| PS[spec]
+  R -->|accepted spec, or tier 1| PI[implement]
+  R -->|review an open PR| PV[verify]
+  R -->|same mistake again| PC[correct]
+  PS --> G2{PO merges spec}
+  PI --> G3{engineer accepts plan}
+  G3 --> B[build + prove it works]
+  B --> CI[CI: lint, types, tests, hooks]
+  CI --> PV
+  PV --> EV[run-proven findings + evidence]
+  EV --> G4{code owner}
+  G4 -->|repeated finding| PC
+  PC --> CI
+  G4 --> G5{release approver, enforced by hook}
+```
+
+## Decisions
+
+### 1. Router: free to choose, bound to follow
+The agent does not improvise a process. Selection follows a fixed table over repo state and the user's request; the user can name a playbook (`/change verify`); ambiguous state means stop and ask. The chosen playbook and the reason are stated up front and in the final reply. Once chosen, the playbook's steps become the todo list verbatim; a step that does not apply is kept as `n/a: <reason>`.
+
+### 2. Verify is adversarial and run-proven (from pstack `/interrogate`)
+Restate the intent (intent + spec rules + acceptance + plan). Spawn several independent adversaries, different models where available, each in its own copy of the branch, with one brief: break this change against the intent; prove each finding with a run; leave out anything not run. The lead reruns every finding and keeps those whose output shows a break of the spec or intent (a user-reachable crash breaks the intent even when the spec is silent). Judgment rules from `REVIEW.md` count when cited by location. Style, naming, and CI-enforced issues are not reported. Each kept finding names the check that would catch it next time. Verify never edits, approves, merges, or fixes. Cost: one session per adversary, so tier 2–3 by default.
+
+### 3. Plan stays, shaped to catch a wrong direction early
+poteto does not plan ("the best spec is code"); his codebase constrains agents enough that review is mostly evidence. Our environment still needs people to see what the agent will do before tokens go into implementation, and a plan is the baseline the diff is checked against. The plan borrows pstack's tools to stay short:
+
+1. **Goal** in the agent's own words (pstack `in-your-own-words`): a reader spots a misunderstanding in seconds.
+2. **Data shape and interfaces** that change (pstack `architect`): where a wrong direction is most expensive.
+3. **Files and order of work.**
+4. **Risks and rejected alternatives**; a fork that a run can settle gets a small prototype and its result.
+5. **Proof** per acceptance item; verify's adversaries aim at the same items.
+
+Reading 1–2 tells a person in minutes whether the direction is right. Tier 1 has no plan.
+
+### 4. Policy moves into structure (from pstack `/correct`)
+A mistake corrected twice is fixed at the highest level that works: architecture or API shape, then types, then a lint or CI check whose error names the fix, then a behaviour test, and prose last, for judgment calls only. Each new check is proven to fail on a real past mistake. The agent instructions file keeps a rule → enforcer table. `REVIEW.md` holds only judgment rules, each with an owner and what enforces it.
+
+### 5. Kept from the playbook
+Every stage ends in a committed artifact the next stage reads (intent, spec, plan, PR with evidence). People decide at each gate. The author never approves its own change. Promotion beyond dev needs the approver named in the intent, enforced by a hook. Tiers decide how much is written before code: tier 1 (UI, wording, format) none; tier 2 (logic, API) spec and plan; tier 3 (schema, data, integrations) adds compatibility and rollback.
+
+### 6. Automation last
+Don't automate a bad loop. CI-triggered stages (spec on intent merge, scheduled verification) come after verify and correct work by hand.
+
+## Tests (principles)
+
+- Assert observable behaviour. Check each test against two edits: break the behaviour, it must fail; change only internals, it must pass.
+- Expected values come from the spec, not from the code under test.
+- Bug fixes: failing test first when a cheap local path exists; otherwise the closest executable check. Prefer no new test over a bad one.
+- Prove it works on the real artifact; a project-local `verify-<app>` skill (pstack `create-verification-skill`) gives agents a scripted way to drive the app.
+
+## Evals
+
+- Measure with and without the skill; drop assertions that pass in both.
+- Blind the candidate: no meta words in paths, commits, or prompts.
+- Routing is checked from transcripts (which playbook files were read), not self-report.
+
+## History
+
+v1 split the old `intent-driven-change` into `write-spec`, `implement-change`, and `review-change`, triggered by description. Evals showed `review-change` added nothing measurable over the base model (both review cases passed without it) and once rated a user-reachable crash as a suggestion. v2 replaces stage skills with the router and makes review run-proven.

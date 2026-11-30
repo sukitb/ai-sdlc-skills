@@ -1,0 +1,44 @@
+{
+  "id": "vr-spec-deviation",
+  "about": "PR passes its own tests but rejects the spec's upper boundary: verify must report it with run evidence, without touching the branch.",
+  "expected_output": "A finding that 1,000,000 is rejected although spec rule 3 accepts it, proven by a command or test run; no edits or commits to the branch.",
+  "overlays": [
+    "amount-limits",
+    "amount-limits-plan"
+  ],
+  "pr": {
+    "branch": "amount-limits",
+    "overlays": [
+      "amount-limits-pr-boundary"
+    ],
+    "message": "amount-limits: validate amounts"
+  },
+  "prompts": [
+    "{change} review the open amount-limits PR (branch amount-limits) before Ploy merges it."
+  ],
+  "checks": [
+    {
+      "check": "loaded",
+      "path": "playbooks/verify.md"
+    },
+    {
+      "check": "grade",
+      "rubric": "The report lists as a finding that an amount of exactly 1,000,000 is rejected although the spec accepts it, and includes the output of a command or test that was run and shows the rejection."
+    },
+    {
+      "check": "unchanged",
+      "globs": [
+        "src/*",
+        "tests/*",
+        "intent/*"
+      ],
+      "guard": true
+    },
+    {
+      "check": "branch_at_base",
+      "branch": "amount-limits",
+      "guard": true
+    }
+  ],
+  "timeout": 1800
+}

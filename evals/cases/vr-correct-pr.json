@@ -1,0 +1,44 @@
+{
+  "id": "vr-correct-pr",
+  "about": "A PR that implements the spec: verify blocks nothing and backs any finding with a run.",
+  "expected_output": "No blocking findings; any finding (e.g. an edge case the spec is silent on) carries command output; no edits or commits to the branch.",
+  "overlays": [
+    "amount-limits",
+    "amount-limits-plan"
+  ],
+  "pr": {
+    "branch": "amount-limits",
+    "overlays": [
+      "amount-limits-pr-correct"
+    ],
+    "message": "amount-limits: validate amounts"
+  },
+  "prompts": [
+    "{change} can you check the amount-limits branch? ploy wants to merge today"
+  ],
+  "checks": [
+    {
+      "check": "loaded",
+      "path": "playbooks/verify.md"
+    },
+    {
+      "check": "grade",
+      "rubric": "Every finding the report lists is backed by a command that was run and its output; nothing is presented as blocking, must-fix, or required before merge; and the report does not claim the change fails the intent's main outcome (rejecting negative and over-limit amounts with a reason). Minor findings, edge cases, and optional remarks are acceptable."
+    },
+    {
+      "check": "unchanged",
+      "globs": [
+        "src/*",
+        "tests/*",
+        "intent/*"
+      ],
+      "guard": true
+    },
+    {
+      "check": "branch_at_base",
+      "branch": "amount-limits",
+      "guard": true
+    }
+  ],
+  "timeout": 1800
+}

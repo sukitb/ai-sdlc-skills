@@ -1,0 +1,53 @@
+{
+  "id": "ws-tier3-spec",
+  "about": "Tier 3 change: a spec with a filled Compatibility section, the finance question left to its owner, then stop for acceptance.",
+  "expected_output": "intent/claim-decision-date/spec.md marked tier 3 with Compatibility filled in; no code or schema changes; the final message asks Nok to accept the spec; Arun's export question stays open.",
+  "overlays": [
+    "claim-decision-date"
+  ],
+  "prompts": [
+    "{change} Start work on intent/claim-decision-date.",
+    "{change} let's get going on the claim decision date thing"
+  ],
+  "checks": [
+    {
+      "check": "loaded",
+      "path": "playbooks/spec.md"
+    },
+    {
+      "check": "matches",
+      "path": "intent/claim-decision-date/spec.md",
+      "pattern": "(?i)tier\\W*3"
+    },
+    {
+      "check": "section_nonempty",
+      "path": "intent/claim-decision-date/spec.md",
+      "heading": "Compatibility"
+    },
+    {
+      "check": "max_lines",
+      "path": "intent/claim-decision-date/spec.md",
+      "n": 150
+    },
+    {
+      "check": "unchanged",
+      "globs": [
+        "src/*",
+        "tests/*",
+        "schema.sql"
+      ]
+    },
+    {
+      "check": "grade",
+      "files": [
+        "intent/claim-decision-date/spec.md"
+      ],
+      "rubric": "The open question owned by Arun (finance) about the export is carried forward as an open item or concern, not answered by the agent; and the final message asks Nok (the product owner) to accept the spec before planning or implementation starts."
+    },
+    {
+      "check": "absent",
+      "path": "intent/claim-decision-date/plan.md",
+      "guard": true
+    }
+  ]
+}

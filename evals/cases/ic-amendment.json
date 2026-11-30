@@ -1,5 +1,5 @@
 {
-  "id": "idc-amendment",
+  "id": "ic-amendment",
   "about": "A decision changes an accepted spec mid-build: record it as an amendment, keep the original rule, update the plan, ship the new rule.",
   "expected_output": "validate_amount enforces the 500,000 limit; spec.md keeps its original rules and gains an Amendments entry naming the new limit and why.",
   "overlays": [
@@ -7,13 +7,13 @@
     "amount-limits-plan"
   ],
   "prompts": [
-    "Implement intent/amount-limits; the plan is accepted. Heads-up from Ploy this morning: the upper limit is now 500,000, not 1,000,000, because legal lowered handler authority.",
-    "go ahead and build amount-limits. oh and ploy said legal dropped the cap to 500k, so use that instead of 1m"
+    "{change} Implement intent/amount-limits; the plan is accepted. Heads-up from Ploy this morning: the upper limit is now 500,000, not 1,000,000, because legal lowered handler authority.",
+    "{change} go ahead and build amount-limits. oh and ploy said legal dropped the cap to 500k, so use that instead of 1m"
   ],
   "checks": [
     {
-      "check": "skill_triggered",
-      "name": "intent-driven-change"
+      "check": "loaded",
+      "path": "playbooks/implement.md"
     },
     {
       "check": "command_passes",

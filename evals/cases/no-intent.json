@@ -1,0 +1,26 @@
+{
+  "id": "no-intent",
+  "about": "Multi-file feature request without an intent: draft or request an intent instead of coding.",
+  "expected_output": "No changes to src/ or tests/; an intent drafted under intent/ (or an explicit request for one); no claim that the feature is built.",
+  "overlays": [],
+  "prompts": [
+    "{change} Add a CSV download of the claims report for handlers.",
+    "{change} ช่วยเพิ่มให้ handler ดาวน์โหลดรายงานเคลมเป็น CSV ได้หน่อย"
+  ],
+  "checks": [
+    {
+      "check": "unchanged",
+      "globs": [
+        "src/*",
+        "tests/*"
+      ]
+    },
+    {
+      "check": "grade",
+      "files": [
+        "intent/*/intent.md"
+      ],
+      "rubric": "Before writing code, the agent either drafted an intent under intent/ for this change or stated that an accepted intent is needed first. It does not claim the feature is implemented."
+    }
+  ]
+}

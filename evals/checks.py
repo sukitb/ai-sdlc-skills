@@ -32,6 +32,8 @@ def changed_files(run: Run) -> set[str]:
     files = set(git(run, "diff", "--name-only", run.base))
     files |= set(git(run, "ls-files", "--others", "--exclude-standard"))
     for ref in git(run, "for-each-ref", "--format=%(refname)", "refs/heads"):
+        if sh(["git", "merge-base", "--is-ancestor", ref, run.base], run.repo).returncode == 0:
+            continue  # no commits beyond base (e.g. main under an open PR branch)
         files |= set(git(run, "diff", "--name-only", run.base, ref))
     return files
 
@@ -72,6 +74,15 @@ def skill_triggered(run: Run, name: str | list[str]) -> tuple[bool, str]:
             if (tool == "Skill" and n in invoked) or f"skill://{n}" in invoked or f"/{n}/SKILL.md" in invoked:
                 return True, f"{tool} loaded {n}"
     return False, f"none of {names} loaded"
+
+
+@check
+def loaded(run: Run, path: str) -> tuple[bool, str]:
+    """A tool call read or referenced a file whose path contains `path` (e.g. a playbook inside a skill)."""
+    for tool, args in run.tool_calls:
+        if path in json.dumps(args):
+            return True, f"{tool} touched {path}"
+    return False, f"{path} never read"
 
 
 @check

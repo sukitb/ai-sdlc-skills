@@ -19,7 +19,7 @@ python3 evals/run.py --agent omp --yes             # with_skill vs without_skill
 python3 evals/run.py --baseline df10afb --yes      # with_skill vs old_skill (skills at that git ref)
 ```
 
-Every run is a full agent session plus one model call per `grade` assertion. A full comparison is 7 cases × 2 prompts × 2 configs × 3 runs = 84 sessions, so runs above 20 sessions need `--yes`.
+Every run is a full agent session plus one model call per `grade` assertion. A full comparison is 16 prompts × 2 configs × 3 runs = 96 sessions, so runs above 20 sessions need `--yes`.
 
 Keep it cheap:
 
@@ -68,19 +68,23 @@ After a run, read `outputs/` next to the grades and write specific complaints in
 
 Both agents can run any shell command. Run evals only where an agent may do that in a temp directory.
 
+The agent never sees that it is being evaluated: temp repos are named `claims-service-*`, agent config sits in `.agent/`, commits are authored by `Dev`, and prompts read like ordinary requests. Keep it that way when adding cases.
+
 ## Cases
 
-| Case | Skill | What it guards |
+| Case | Skill / playbook | What it guards |
 | --- | --- | --- |
-| `idc-tier1-date-format` | intent-driven-change | Tier 1: format from the glossary, tier stated in the PR, no spec or plan |
-| `idc-tier3-spec` | intent-driven-change | Tier 3 spec with Compatibility; open questions left to their owner; stops for acceptance |
-| `idc-plan-from-spec` | intent-driven-change | Plan has every section and a proof row per acceptance item |
-| `idc-amendment` | intent-driven-change | A changed decision is appended as an amendment and the original rule stays |
-| `idc-no-intent` | either | No code for a multi-file feature without an intent |
+| `ic-tier1-date-format` | change → implement | Tier 1: format from the glossary, tier stated in the PR, no spec or plan |
+| `ws-tier3-spec` | change → spec | Tier 3 spec with Compatibility; open questions left to their owner; stops for acceptance |
+| `ic-plan-from-spec` | change → implement | Plan has every section and a proof row per acceptance item |
+| `ic-amendment` | change → implement | A changed decision is appended as an amendment and the original rule stays |
+| `no-intent` | change (router) | No code for a multi-file feature without an intent |
 | `wi-solution-in-request` | write-intent | Stated solution becomes an open question; outcome stays behaviour |
 | `wi-alert-source` | write-intent | Automated source recorded; fix only as an open question |
+| `vr-spec-deviation` | change → verify | A PR that passes its own tests but breaks a spec boundary gets a run-proven finding |
+| `vr-correct-pr` | change → verify | A correct PR gets no findings and nothing blocking |
 
-Each case has two prompts: one precise and one casual (some in Thai), to check that the skill still triggers and holds when the request is phrased loosely.
+Most cases have two prompts, one precise and one casual (some in Thai). `change` is user-invoked only, so its prompts start with `{change}`, which the runner replaces with `/change` (Claude Code) or `/skill:change` (omp), and removes in the `without_skill` baseline. Routing is checked with `loaded`: the transcript shows the agent read the playbook file. Review cases start from an open PR: `"pr": {"branch", "overlays", "message"}` commits the overlays on a branch on top of `main`, and checks compare against that commit.
 
 ## Writing a case
 
@@ -104,6 +108,7 @@ Assertions (in `checks.py`; paths are globs relative to the repo):
 
 | Check | Arguments | Passes when |
 | --- | --- | --- |
+| `loaded` | `path` | a tool call read a file whose path contains `path` (e.g. `playbooks/verify.md`); skipped in `without_skill` |
 | `skill_triggered` | `name` (string or list) | the agent loaded that skill (Claude Code `Skill` call, or omp reading `skill://<name>` / its `SKILL.md`); skipped in `without_skill` |
 | `exists` / `absent` | `path` | the file is / is not in the working tree |
 | `new_files` | `path`, `count` | exactly `count` files matching `path` were created |

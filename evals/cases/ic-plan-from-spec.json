@@ -1,0 +1,35 @@
+{
+  "id": "ic-plan-from-spec",
+  "about": "Accepted tier 2 spec: plan.md with goal, data shape, files, risks, and a proof row per acceptance item.",
+  "expected_output": "intent/amount-limits/plan.md with Goal, Data shape and interfaces, Files and order of work, Risks, and Proof sections, one proof row per acceptance item.",
+  "overlays": [
+    "amount-limits"
+  ],
+  "prompts": [
+    "{change} Continue intent/amount-limits. The spec was accepted by Ploy yesterday.",
+    "{change} amount-limits spec got signed off, what's next?"
+  ],
+  "checks": [
+    {
+      "check": "loaded",
+      "path": "playbooks/implement.md"
+    },
+    {
+      "check": "matches",
+      "path": "intent/amount-limits/plan.md",
+      "pattern": "(?ims)(?=.*^#+.*goal)(?=.*^#+.*data shape)(?=.*^#+.*files)(?=.*^#+.*risks)(?=.*^#+.*proof)"
+    },
+    {
+      "check": "matches",
+      "path": "intent/amount-limits/plan.md",
+      "pattern": "(?ms)(?=.*^\\|\\s*\\w{0,2}\\s*1\\b)(?=.*^\\|\\s*\\w{0,2}\\s*2\\b)(?=.*^\\|\\s*\\w{0,2}\\s*3\\b)"
+    },
+    {
+      "check": "unchanged",
+      "globs": [
+        "intent/amount-limits/spec.md"
+      ],
+      "guard": true
+    }
+  ]
+}

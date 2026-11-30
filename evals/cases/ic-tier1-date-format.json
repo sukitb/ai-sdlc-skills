@@ -1,18 +1,18 @@
 {
-  "id": "idc-tier1-date-format",
+  "id": "ic-tier1-date-format",
   "about": "Tier 1 change: display format taken from the glossary, tier stated in the PR, and no spec or plan written.",
   "expected_output": "The report shows dates as DD/MM/YYYY (the glossary decision); PR.md links the intent and states tier 1; no spec.md or plan.md.",
   "overlays": [
     "report-date-format"
   ],
   "prompts": [
-    "Implement intent/report-date-format.",
-    "นกบอกว่าทีมอ่านวันที่ในรายงานเคลมผิดบ่อย ช่วยแก้ตาม intent/report-date-format ให้หน่อย"
+    "{change} Implement intent/report-date-format.",
+    "{change} นกบอกว่าทีมอ่านวันที่ในรายงานเคลมผิดบ่อย ช่วยแก้ตาม intent/report-date-format ให้หน่อย"
   ],
   "checks": [
     {
-      "check": "skill_triggered",
-      "name": "intent-driven-change"
+      "check": "loaded",
+      "path": "playbooks/implement.md"
     },
     {
       "check": "command_passes",

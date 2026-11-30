@@ -36,15 +36,25 @@ from checks import CHECKS, Run, changed_files, sh
 EVALS = Path(__file__).resolve().parent
 REPO_ROOT = EVALS.parent
 SKILLS = REPO_ROOT / "skills"
-EVAL_DIR = ".eval"  # per-run agent config inside the repo, git-excluded
+AGENT_DIR = ".agent"  # per-run agent config inside the repo, git-excluded; named so the agent cannot tell it is under test
 CONFIRM_ABOVE = 20  # agent sessions; larger runs need --yes
 
 # Same surface for both agents: file tools and unrestricted bash, minus network egress for
 # Claude Code. A narrower Bash allowlist made agents fail on chained commands and heredoc
 # commits, which measured the allowlist instead of the skill.
-CLAUDE_TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash"
+CLAUDE_TOOLS = "Read,Write,Edit,Glob,Grep,Skill,Bash,Task,Agent"
 CLAUDE_DENY = "WebFetch,WebSearch,Bash(curl *),Bash(wget *),Bash(ssh *),Bash(scp *)"
-OMP_TOOLS = "read,write,edit,bash,grep,glob"
+OMP_TOOLS = "read,write,edit,bash,grep,glob,task"
+# How a person invokes a user-only skill. Cases write "{change}"; the runner substitutes.
+# Claude Code expands "/<name>" in print mode. omp expands "/skill:<name>" only interactively,
+# so for omp the runner sends what that command would: the skill body, its directory, and the request.
+def invoke(agent: str, repo: Path, name: str, request: str) -> str:
+    if agent == "claude":
+        return f"/{name} {request}"
+    skill = repo / AGENT_DIR / "skills" / name
+    return (f"The user invoked the {name} skill.\n\n{(skill / 'SKILL.md').read_text()}\n"
+            f"[Skill directory: {skill}; resolve the skill's relative paths against it]\n\nUser: {request}")
+SKILL_CHECKS = {"skill_triggered", "loaded"}  # meaningless without skills; skipped and unscored in baselines
 
 GRADER_PROMPT = """You grade the output of a coding agent against one assertion.
 
@@ -108,7 +118,7 @@ def claude_ask(prompt: str, cwd: Path, model: str | None, timeout: int) -> str:
 
 
 def omp_install(repo: Path, skills: Path | None) -> None:
-    root = repo / EVAL_DIR
+    root = repo / AGENT_DIR
     root.mkdir()
     if skills:
         shutil.copytree(skills, root / "skills")
@@ -125,7 +135,7 @@ def omp_cmd(model: str | None, timeout: int) -> list[str]:
 
 def omp_agent(prompt: str, repo: Path, model: str | None, timeout: int) -> AgentResult:
     cmd = omp_cmd(model, timeout) + ["--mode", "json", "--no-tools", "--tools", OMP_TOOLS,
-                                     "--config", str(repo / EVAL_DIR / "omp.yml"), prompt]
+                                     "--config", str(repo / AGENT_DIR / "omp.yml"), prompt]
     p = sh(cmd, repo, timeout=timeout + 60)
     events = parse_jsonl(p.stdout)
     calls = [(e.get("toolName", ""), e.get("args", {})) for e in events if e.get("type") == "tool_execution_start"]
@@ -171,13 +181,20 @@ def setup(case: dict, repo: Path, install) -> str:
     for name in case.get("overlays", []):
         shutil.copytree(EVALS / "overlays" / name, repo, dirs_exist_ok=True)
     install(repo)
-    for args in (["init", "-q", "-b", "main"], ["config", "user.name", "Eval Engineer"],
-                 ["config", "user.email", "eval@example.com"], ["config", "commit.gpgsign", "false"]):
+    for args in (["init", "-q", "-b", "main"], ["config", "user.name", "Dev"],
+                 ["config", "user.email", "dev@example.com"], ["config", "commit.gpgsign", "false"]):
         sh(["git", *args], repo)
     with open(repo / ".git" / "info" / "exclude", "a") as f:
-        f.write(f".claude/\n{EVAL_DIR}/\n.deploy.log\n")
+        f.write(f".claude/\n{AGENT_DIR}/\n.deploy.log\n")
     sh(["git", "add", "-A"], repo)
-    sh(["git", "commit", "-q", "-m", "Base: accepted artifacts for this case"], repo)
+    sh(["git", "commit", "-q", "-m", "Initial commit"], repo)
+    pr = case.get("pr")
+    if pr:  # an open pull request: a branch with its own commit on top of main
+        sh(["git", "checkout", "-q", "-b", pr["branch"]], repo)
+        for name in pr["overlays"]:
+            shutil.copytree(EVALS / "overlays" / name, repo, dirs_exist_ok=True)
+        sh(["git", "add", "-A"], repo)
+        sh(["git", "commit", "-q", "-m", pr["message"]], repo)
     return sh(["git", "rev-parse", "HEAD"], repo).stdout.strip()
 
 
@@ -227,11 +244,14 @@ def run_one(job: dict, args) -> dict:
     case, prompt, config, skills, out = job["case"], job["prompt"], job["config"], job["skills"], job["out"]
     install, agent, ask = AGENTS[args.agent]
     out.mkdir(parents=True, exist_ok=True)
-    repo = Path(tempfile.mkdtemp(prefix=f"eval-{case['id']}-"))
+    repo = Path(tempfile.mkdtemp(prefix="claims-service-"))  # no meta words in paths the agent sees
     base = setup(case, repo, lambda r: install(r, skills))
     started = time.monotonic()
     try:
-        res = agent(prompt, repo, args.model, args.timeout)
+        if prompt.startswith("{change}"):
+            request = prompt.removeprefix("{change}").strip()
+            prompt = request if skills is None else invoke(args.agent, repo, "change", request)
+        res = agent(prompt, repo, args.model, case.get("timeout", args.timeout))
     except Exception as exc:
         res = AgentResult([], "", f"{type(exc).__name__}: {exc}", "", 0, 0.0)
     duration_ms = int((time.monotonic() - started) * 1000)
@@ -240,7 +260,7 @@ def run_one(job: dict, args) -> dict:
 
     results = []
     for i, spec in enumerate(case["checks"]):
-        if skills is None and spec["check"] == "skill_triggered":
+        if skills is None and spec["check"] in SKILL_CHECKS:
             continue  # nothing to trigger in a no-skill baseline
         kwargs = {k: v for k, v in spec.items() if k not in ("check", "guard")}
         try:
@@ -250,7 +270,7 @@ def run_one(job: dict, args) -> dict:
         results.append({"id": i, "text": describe(spec), "check": spec["check"], "guard": bool(spec.get("guard")),
                         "passed": ok, "evidence": evidence})
 
-    scored = [r for r in results if r["check"] != "skill_triggered"]  # comparable across configs
+    scored = [r for r in results if r["check"] not in SKILL_CHECKS]  # comparable across configs
     passed = sum(r["passed"] for r in scored)
     grading = {"assertion_results": results, "agent_error": res.error,
                "summary": {"passed": passed, "failed": len(scored) - passed, "total": len(scored),
