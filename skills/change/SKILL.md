@@ -12,7 +12,11 @@ user-invocable: true
 
 Every change moves through committed artifacts (intent, spec, plan, PR with evidence) and people decide at each hand-off. This skill picks the playbook for where the change is now and follows it exactly.
 
-## 1. Pick the playbook
+## 1. Load the project's rules
+
+Before choosing anything, read the project's agent instructions (`CLAUDE.md` or `AGENTS.md`) and every policy skill it lists, such as a UI behaviour baseline or design guidelines (`templates/ui-baseline/` is an example). These rules are the default for everything a spec does not say; every playbook applies them. If the project lists none, say so once and continue.
+
+## 2. Pick the playbook
 
 Find the change: the slug the user names, or the current branch, matching `intent/<slug>/`. "Accepted" means merged into the integration branch.
 
@@ -31,14 +35,14 @@ A one-line fix with no rule, contract, or data change needs no intent: use imple
 
 If two rows could apply or the slug is unclear, stop and ask. Do not guess.
 
-## 2. Follow it
+## 3. Follow it
 
 - State the playbook and the row that chose it before starting, and again at the top of your final reply: `Playbook: <name> (row <n>: <state>)`.
 - Read the playbook file in full. Copy its steps verbatim as your todo list and do them in order. A step that does not apply stays on the list as `n/a: <reason>`.
 - When a step names a principle, read `principles/<name>.md` before applying it.
 - Stop at every gate a playbook names. A gate is a person's decision; never stand in for them.
 
-## 3. Always
+## 4. Always
 
 - Never answer an open question assigned to someone else; carry it forward with its owner.
 - Never approve or merge your own work.

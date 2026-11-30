@@ -11,7 +11,7 @@ Record what the change does and under which rules, so the product owner accepts 
    | 2 | business logic, validation, API shape, parsing | `spec.md` accepted by the product owner |
    | 3 | schema, migrations, persisted data, external integrations, anything two teams depend on | tier 2 plus a filled Compatibility section |
 
-3. Write `intent/<slug>/spec.md` from `templates/spec.md`. Name fields, states, messages, and limits; leave out layout and files. Cut empty sections.
+3. Write `intent/<slug>/spec.md` from `templates/spec.md`. Name fields, states, messages, and limits; leave out layout and files. Cut empty sections. Write only business rules and departures from the project's policy skills (for example a UI baseline): anything the spec does not state follows them, so restating them adds length and hides what is specific to this change.
    - **Summary**: tier with one line of reasoning, then three sentences.
    - **Rules**: input → outcome tables; every row testable.
    - **Acceptance**: numbered observable results, each with the check that will prove it.

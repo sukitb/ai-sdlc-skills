@@ -12,12 +12,23 @@ Spec: [spec.md](spec.md) · Accepted by: <name> — <date>
 1. <path> — <step> — verified by: <check>
 2.
 
+## UI states
+<n/a if no user interface. Copies the pattern of: <existing screen>, or prototype: <link and result>.>
+
+| State | Behaviour (baseline unless noted) | Component / pattern |
+| --- | --- | --- |
+| loading | | |
+| empty | | |
+| error | | |
+| submitting | | |
+| success | | |
+
 ## Risks and rejected alternatives
 - Could break: <behaviour or caller>
 - Riskiest step: <step and why>
 - Rejected: <option> — <reason> (prototype: <command and result>, if run)
 
 ## Proof
-| Acceptance item | Check |
+| Acceptance item or UI state | Check |
 | --- | --- |
 | 1 | <test / command / running-app evidence> |

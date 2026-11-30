@@ -60,6 +60,9 @@ Every stage ends in a committed artifact the next stage reads (intent, spec, pla
 ### 6. Automation last
 Don't automate a bad loop. CI-triggered stages (spec on intent merge, scheduled verification) come after verify and correct work by hand.
 
+### 7. Project baseline: the default when a spec is silent
+Agents fill gaps in a spec with guesses, especially in frontend behaviour, but writing basics into every spec buries the business rules. Each project keeps policy skills (e.g. `ui-baseline`) listed in its agent instructions; `/change` reads them before routing. Specs state only departures. Implement plans list every UI state and the screen whose pattern they copy; without a prototype, a known pattern copies the closest screen and a new pattern gets a prototype a designer or PO sees first. Verify attacks the baseline states. Rules move from the baseline into components, lint, or tests as they get enforced. Not evaluated yet: needs a web fixture.
+
 ## Tests (principles)
 
 - Assert observable behaviour. Check each test against two edits: break the behaviour, it must fail; change only internals, it must pass.

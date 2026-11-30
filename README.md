@@ -26,6 +26,89 @@ Tiers decide how much is written before code: tier 1 (UI, wording, format) nothi
 
 Skills are advisory. Rules that must always hold belong in code, types, lint, CI, or hooks: `change/templates/hooks/release-gate.sh` blocks promotion without the approver named in the intent.
 
+## Where your project's rules go
+
+These skills hold **how to work**. Your project's rules (design guidelines, API conventions, security rules) live **in your project repo**, never in these skills.
+
+```mermaid
+flowchart LR
+  subgraph A["① ai-sdlc-skills: how to work, same for every project"]
+    A1[write-intent]
+    A2["change<br/>spec · implement · verify · correct"]
+  end
+  subgraph B["② your project repo: the rules of this project"]
+    B1["CLAUDE.md / AGENTS.md<br/>index: which rules exist"]
+    B2[".claude/skills/&lt;name&gt;/<br/>rules that need judgment"]
+    B3["code · lint · tests<br/>rules a machine enforces"]
+  end
+  A2 -- "read on every /change" --> B1
+  B1 --> B2
+  A2 -. "runs during implement and verify" .-> B3
+```
+
+`/change` knows nothing about your project until it reads ②. It reads the agent instructions file first and loads every skill listed there, then picks a playbook. Adding a guideline never touches ①.
+
+### Deciding where a rule goes
+
+```mermaid
+flowchart TD
+  Q1{"Can a component, API, or type<br/>make it impossible to break?"} -->|yes| X1["code"]
+  Q1 -->|no| Q2{"Can lint or a test<br/>catch it?"}
+  Q2 -->|yes| X2["lint / test"]
+  Q2 -->|no| X3[".claude/skills/&lt;name&gt;/SKILL.md<br/>+ one line in CLAUDE.md"]
+```
+
+Prefer the top: code and checks cannot be skipped; a skill can. When a rule in a skill later gets a component, lint rule, or test, write that in the skill's "Enforced by" column and stop reviewing it by hand. `/change correct` does this for mistakes that repeat.
+
+### Example: design guidelines
+
+```
+my-web-app/
+├── CLAUDE.md                          + "Policy skills: design-guidelines (UI changes)"
+├── .claude/skills/design-guidelines/
+│   └── SKILL.md                       judgment rules
+├── src/components/                    Button, Form, Dialog that behave correctly by default
+└── eslint.config.js                   rules that forbid the wrong way
+```
+
+| Rule | Goes in |
+| --- | --- |
+| When to use a modal and when a new page | `design-guidelines/SKILL.md` |
+| Loading shows a skeleton | `design-guidelines/SKILL.md`, or the shared `<Skeleton>` once every screen uses it |
+| No raw hex colours | `eslint.config.js` |
+| Submit cannot be sent twice | built into `<Form>` |
+
+`change/templates/ui-baseline/` is a starting point: default behaviour for loading, empty, error, submit, validation, destructive actions, unsaved changes, keyboard, and narrow screens, with links to GOV.UK patterns, WAI-ARIA practices, and Apple HIG. Keep only your team's choices and exceptions; link to the external guideline for the rest.
+
+### Example: API conventions
+
+```
+my-api/
+├── CLAUDE.md                          + "Policy skills: api-guidelines (endpoint changes)"
+├── .claude/skills/api-guidelines/
+│   └── SKILL.md                       judgment rules
+├── src/middleware/                    auth, validation, error format shared by every route
+└── tests/contract/                    responses checked against the OpenAPI document
+```
+
+| Rule | Goes in |
+| --- | --- |
+| Plural resource names; PATCH versus PUT | `api-guidelines/SKILL.md` |
+| One error format for every endpoint | the shared error handler in `src/middleware/` |
+| Every route requires auth | `src/middleware/`, plus a test that fails on a route without it |
+| Responses match the OpenAPI document | `tests/contract/` |
+
+### What each playbook does with them
+
+A project's rules are the default for everything a spec does not say, so a spec lists only business rules and departures; basics like loading and error states are not rewritten in every spec.
+
+- **spec** writes only departures from the project's rules.
+- **implement** plans with them; for UI, the plan lists every screen state and the existing screen it copies. Without a prototype, a known pattern copies the closest screen; a new pattern gets a throwaway prototype the designer or product owner sees first. Evidence covers every state.
+- **verify** checks the change against them and tries to break the states they require.
+- **correct** moves a rule that keeps being missed into code, lint, or a test.
+
+Two more files hold shared decisions: `intent/GLOSSARY.md` for terms and formats decided once for all specs, and `REVIEW.md` for rules checked by hand at review, each with an owner.
+
 Design notes: [docs/workflow-concept.md](docs/workflow-concept.md). Round summary template: `docs/templates/round-close.md`.
 
 ## Evals
