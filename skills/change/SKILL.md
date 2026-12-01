@@ -2,8 +2,9 @@
 name: change
 description: >
   Route a product change through one playbook (spec, implement, verify, or
-  correct) chosen from the state of its intent in the repo and the request.
-  Run with /change, optionally naming the playbook (/change verify).
+  correct) chosen from the state of its intent in the repo and the request;
+  /change setup prepares an existing repo for this workflow. Run with
+  /change, optionally naming the playbook (/change verify).
 disable-model-invocation: true
 user-invocable: true
 ---
@@ -16,7 +17,7 @@ Every change moves through written artifacts (intent, spec, plan, evidence) with
 
 ## 1. Load the project's rules
 
-Before choosing anything, read the project's agent instructions (`CLAUDE.md` or `AGENTS.md`) and every policy skill it lists, such as a UI behaviour baseline or design guidelines (`templates/ui-baseline/` is an example). These rules are the default for everything a spec does not say; every playbook applies them. If the project lists none, say so once and continue.
+Before choosing anything, read the project's agent instructions (`CLAUDE.md` or `AGENTS.md`) and every policy skill it lists, such as a UI behaviour baseline or design guidelines (`templates/ui-baseline/` is an example). These rules are the default for everything a spec does not say; every playbook applies them. If the project lists no commands or rules, say so once, suggest `/change setup`, and continue.
 
 ## 2. Pick the playbook
 

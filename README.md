@@ -16,10 +16,11 @@ The **operator** is whoever runs the session, usually the engineer doing the wor
 
 **`write-intent`** turns what a stakeholder asked for (a conversation, chat, ticket, alert, or scan finding) into a one-page `intent/<slug>/intent.md`: what and why, never how. Each decision is marked as confirmed by its owner or assumed by the operator, so a guess is never mistaken for a decision. It triggers from plain language and commits the intent when the operator accepts it.
 
-**`change`** runs only when the operator types `/change` (optionally `/change spec|implement|verify|correct`). It reads the state of the intent in the repo, picks one playbook, says which and why, and follows its steps verbatim:
+**`change`** runs only when the operator types `/change` (optionally `/change setup|spec|implement|verify|correct`). It reads the state of the intent in the repo, picks one playbook, says which and why, and follows its steps verbatim:
 
 | Playbook | When | Produces | Checkpoint |
 | --- | --- | --- | --- |
+| `setup` | `/change setup` in an existing repo | an agent instructions file under 60 lines (proven commands, where to look, each rule with what enforces it), `REVIEW.md` and `GLOSSARY.md` mined from review history and the code; offers a `verify-<app>` skill and `/change correct` | operator accepts the diff |
 | `spec` | accepted intent, no spec | the risk tier; for logic, contract, or data changes a `spec.md` with rules, acceptance, concerns, compatibility | operator accepts the spec |
 | `implement` | accepted spec, or a UI/wording (tier 1) intent | `plan.md` (goal, data shape, UI states, files, risks, proof), then code, tests, evidence per acceptance item, amendments, a hand-over summary | operator accepts the plan |
 | `verify` | a change to review | three independent adversaries try to break the change against the spec and intent; only findings a rerun proves survive, each with the check that would catch it next time | operator decides what to do with the findings |
@@ -33,7 +34,15 @@ Skills are advisory. Rules that must always hold belong in code, types, lint, CI
 
 ## Where your project's rules go
 
-These skills hold **how to work**. Your project's rules (design guidelines, API conventions, security rules) live **in your project repo**, never in these skills.
+These skills hold **how to work**. Your project's rules (design guidelines, API conventions, security rules) live **in your project repo**, never in these skills. Knowledge sits in three layers:
+
+| Layer | Where | Read | Example |
+| --- | --- | --- | --- |
+| How to work, same everywhere | these skills | when invoked | intent before spec; prove with a run; stop at checkpoints |
+| This project's agreements | `CLAUDE.md` / `AGENTS.md`, under 60 lines | every session | the one-file test command; no DB access outside `src/repo/`; copy `ClaimList.tsx` for list pages |
+| How the system works | code, docs, code maps | only when a change needs it | how login works; the claim flow |
+
+A line belongs in the agent instructions file only if nearly every task needs it and the code does not show it. "Uses React" is in `package.json`; the seven-step claim flow goes in a doc the file links to; "intent before spec" is already in these skills.
 
 ```mermaid
 flowchart LR
@@ -115,6 +124,16 @@ A project's rules are the default for everything a spec does not say, so a spec 
 Two more files hold shared decisions: `intent/GLOSSARY.md` for terms and formats decided once for all specs, and `REVIEW.md` for rules checked by hand at review, each with an owner.
 
 Design notes: [docs/workflow-concept.md](docs/workflow-concept.md). Round summary template: `docs/templates/round-close.md`.
+
+## Setting up an existing project
+
+1. Install the skills (above).
+2. Optional: understand the project yourself first (ask the agent, or a code-map tool). You decide every checkpoint, so you need the picture; the agent does not need it written down.
+3. Run `/change setup`. It runs the project's commands, reads commit and review history, checks the docs against the code, and drafts the agent instructions file, `intent/REVIEW.md`, and `intent/GLOSSARY.md`, plus a list of questions (stale docs, conflicting terms, failures that already exist).
+4. Answer what you can, pass the rest to whoever knows, and accept; it commits what you accept.
+5. Recommended: a `verify-<app>` skill that launches the app and drives one user journey, so agents can prove their work.
+
+Then work as usual: describe a change in plain words (`write-intent`), then `/change`. When an agent repeats a mistake, `/change correct` makes it impossible next time. The instructions file grows from real mistakes; it does not need to be complete on day one. A folder holding several repos is set up one repo at a time, each with its own instructions file.
 
 ## Evals
 
