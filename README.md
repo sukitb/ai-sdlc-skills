@@ -129,7 +129,7 @@ Design notes: [docs/workflow-concept.md](docs/workflow-concept.md). Round summar
 
 1. Install the skills (above).
 2. Optional: understand the project yourself first (ask the agent, or a code-map tool). You decide every checkpoint, so you need the picture; the agent does not need it written down.
-3. Run `/change setup`. It runs the project's commands, reads commit and review history, checks the docs against the code, and drafts the agent instructions file, `intent/REVIEW.md`, and `intent/GLOSSARY.md`, plus a list of questions (stale docs, conflicting terms, failures that already exist).
+3. Run `/change setup`. It runs the project's commands, reads commit and review history, checks the docs against the code, and drafts the agent instructions file, `intent/REVIEW.md`, `intent/GLOSSARY.md`, and, for client work with its own proposal or epics, `intent/PROJECT.md` (where the documents are, who decides what, milestones, releases), plus a list of questions (stale docs, conflicting terms, failures that already exist).
 4. Answer what you can, pass the rest to whoever knows, and accept; it commits what you accept.
 5. Recommended: a `verify-<app>` skill that launches the app and drives one user journey, so agents can prove their work.
 

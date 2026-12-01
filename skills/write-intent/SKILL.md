@@ -16,7 +16,9 @@ An intent records what is wanted, why, and under which constraints. In practice 
 
 ## 1. Gather
 
-Work from what the operator gives you: their own words, a pasted chat or ticket, notes from a meeting. Ask the operator only for what is missing, a few questions at a time, in their language:
+If `intent/PROJECT.md` exists, read it first: it says where the project's documents are (proposal, epics, estimates), who decides what, the milestones, and how releases work. Read the documents it points to before asking anything they answer. Do not search old sessions for project facts; if a fact is missing from `PROJECT.md`, ask the operator and add it there.
+
+Work from what the operator gives you: their own words, a pasted chat or ticket, notes from a meeting. Ask the operator only for what is missing, in their language:
 
 - What can the user not do today, and what evidence exists (ticket, screenshot, report, log)?
 - Who is affected, and how often?
@@ -27,6 +29,8 @@ Work from what the operator gives you: their own words, a pasted chat or ticket,
 
 When the operator does not know an answer, do not guess: record it as an open question for the person who decides, or, if the operator chooses to proceed anyway, as an assumption they made.
 
+**One question per message, in plain chat** (no forms unless the operator asks for them): the question; the evidence from documents, mockups, and code, each marked as read or inferred; and the answer you propose. The operator answers, assumes, or leaves it open; write that into the file before asking the next question. An answer that holds for the whole project (who approves releases, who deploys where, a milestone) goes into `intent/PROJECT.md` once, not into each intent.
+
 ## 2. Write
 
 Use `templates/intent.md`. One page at most.
@@ -36,7 +40,7 @@ Use `templates/intent.md`. One page at most.
 - **Confirmed or assumed.** Every decision in Outcome, Constraints, and Out of scope that did not come straight from the stakeholder is marked `(assumed: <operator>)`. When the stakeholder later confirms it, change the mark to `(confirmed: <name>, <date>)`.
 - **Open questions** name who can answer each one.
 - **Evidence is a path or link**, not a summary.
-- **Release** names who approves using it beyond the test environment; unknown is an open question.
+- **Release** names who approves using it beyond the test environment. When `intent/PROJECT.md` covers releases, write "per PROJECT.md" and only what differs; unknown is an open question.
 - **Record** links the external ticket ID when one exists.
 - One intent per outcome.
 
@@ -48,7 +52,11 @@ Save it at `intent/<slug>/intent.md` (`<slug>`: short kebab-case naming the outc
 
 Open questions do not block acceptance. The operator decides whether to start with them open; they stay visible in the file until answered.
 
-## 4. Intents from automated sources
+## 4. Questions by person
+
+When the operator asks for the questions for someone (for example before a meeting), collect every open question across `intent/*/intent.md` and `spec.md` Concerns whose "who can answer" or "who decides" is that person. Group them by intent, merge duplicates, and give each its file. When an answer comes back, record it in every file that asks the same question, with `(confirmed: <name>, <date>)`.
+
+## 5. Intents from automated sources
 
 When the source is an incident, alert, scan, or monitoring breach:
 
