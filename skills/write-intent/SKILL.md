@@ -44,7 +44,7 @@ Show the draft and apply the operator's corrections.
 
 ## 3. Accept
 
-Save it at `intent/<slug>/intent.md` (`<slug>`: short kebab-case naming the outcome). When the operator accepts it, commit it; the commit records the acceptance, so do not add a status field. Do not commit a draft the operator has not accepted.
+Save it at `intent/<slug>/intent.md` (`<slug>`: short kebab-case naming the outcome). When the operator accepts it, commit it; the commit records the acceptance, so do not add a status field. Do not commit a draft the operator has not accepted. If `intent/` is not in a git repository, write `Accepted: <date>` under the title instead of committing.
 
 Open questions do not block acceptance. The operator decides whether to start with them open; they stay visible in the file until answered.
 

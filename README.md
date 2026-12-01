@@ -133,7 +133,7 @@ Design notes: [docs/workflow-concept.md](docs/workflow-concept.md). Round summar
 4. Answer what you can, pass the rest to whoever knows, and accept; it commits what you accept.
 5. Recommended: a `verify-<app>` skill that launches the app and drives one user journey, so agents can prove their work.
 
-Then work as usual: describe a change in plain words (`write-intent`), then `/change`. When an agent repeats a mistake, `/change correct` makes it impossible next time. The instructions file grows from real mistakes; it does not need to be complete on day one. A folder holding several repos is set up one repo at a time, each with its own instructions file.
+Then work as usual: describe a change in plain words (`write-intent`), then `/change`. When an agent repeats a mistake, `/change correct` makes it impossible next time. The instructions file grows from real mistakes; it does not need to be complete on day one. A folder holding several repos gets one workspace-level file (what each repo does, how they connect) and `intent/` at the top, plus a short file per repo. If the files stay on your machine instead of in git, acceptance is an `Accepted: <date>` line in the intent or spec.
 
 ## Evals
 

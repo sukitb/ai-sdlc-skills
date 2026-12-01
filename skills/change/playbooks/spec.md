@@ -20,4 +20,4 @@ Record what the change does and under which rules, so the operator can check the
    - **Out of scope**, **Deploy**, and an empty **Amendments**.
 4. Keep it under 150 lines. Longer means the intent is too wide; propose a split.
 5. **Checkpoint.** Show the operator the restated goal, the tier, and the Concerns that need a decision, then stop. Do not plan or write code until they accept: review often changes rules, and a plan against an unaccepted spec is rework.
-6. When the operator accepts, record their decisions on the Concerns, commit the spec, and continue with `playbooks/implement.md` if they ask to.
+6. When the operator accepts, record their decisions on the Concerns, record the acceptance (commit, or the `Accepted:` line outside git), and continue with `playbooks/implement.md` if they ask to.

@@ -21,7 +21,7 @@ Before choosing anything, read the project's agent instructions (`CLAUDE.md` or 
 
 ## 2. Pick the playbook
 
-Find the change: the slug the user names, or the only one under `intent/`. "Accepted" means committed: these playbooks commit an intent or spec only once the operator accepts it, so an uncommitted draft is not accepted.
+Find the change: the slug the user names, or the only one under `intent/`. "Accepted" means committed: these playbooks commit an intent or spec only once the operator accepts it, so an uncommitted draft is not accepted. Where `intent/` is not in a git repository (a local workspace folder), acceptance is instead an `Accepted: <date>` line under the title, written when the operator accepts; a file without it is a draft.
 
 Take the first row that matches:
 
