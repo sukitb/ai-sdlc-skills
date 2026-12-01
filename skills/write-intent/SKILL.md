@@ -16,7 +16,7 @@ An intent records what is wanted, why, and under which constraints. In practice 
 
 ## 1. Gather
 
-If `intent/PROJECT.md` exists, read it first: it says where the project's documents are (proposal, epics, estimates), who decides what, the milestones, and how releases work. Read the documents it points to before asking anything they answer. Do not search old sessions for project facts; if a fact is missing from `PROJECT.md`, ask the operator and add it there.
+If `intent/PROJECT.md` exists, read it first: it says where the project's documents are (proposal, epics, estimates), who decides what, the milestones, and how releases work. Read the documents it points to before asking anything they answer. Files come first: they are what every session shares. Read other sessions only for what the files do not hold yet (work in progress in a parallel session, a decision discussed but not written down), with a targeted search rather than whole transcripts, and write what you find into the right file so no session has to look again. A fact found nowhere: ask the operator and add it to `PROJECT.md`.
 
 Work from what the operator gives you: their own words, a pasted chat or ticket, notes from a meeting. Ask the operator only for what is missing, in their language:
 
