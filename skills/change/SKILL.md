@@ -17,7 +17,7 @@ Every change moves through written artifacts (intent, spec, plan, evidence) with
 
 ## 1. Load the project's rules
 
-Before choosing anything, read the project's agent instructions (`CLAUDE.md` or `AGENTS.md`) and every policy skill it lists, such as a UI behaviour baseline or design guidelines (`templates/ui-baseline/` is an example). These rules are the default for everything a spec does not say; every playbook applies them. If the project lists no commands or rules, say so once, suggest `/change setup`, and continue.
+Before choosing anything, read the project's agent instructions (`CLAUDE.md` or `AGENTS.md`). It lists policy skills, such as a UI behaviour baseline or design guidelines (`templates/ui-baseline/` is an example), each with when it applies; load only those that apply to this change, when the change reaches them. These rules are the default for everything a spec does not say; every playbook applies them. If the project lists no commands or rules, say so once, suggest `/change setup`, and continue.
 
 ## 2. Pick the playbook
 

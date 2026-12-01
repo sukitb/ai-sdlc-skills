@@ -1,6 +1,6 @@
 # Plan: <slug>
 
-Spec: [spec.md](spec.md) · Accepted by: <name> — <date>
+Spec: [spec.md](spec.md) · Accepted: <date>
 
 ## Goal
 <One or two sentences, in your own words.>
@@ -9,7 +9,7 @@ Spec: [spec.md](spec.md) · Accepted by: <name> — <date>
 - <type / signature / stored field / event> — <new | changed> — <why>
 
 ## Files and order of work
-1. <path> — <step> — verified by: <check>
+1. <path> — <step> — covers: <R1, AC2> — verified by: <check>
 2.
 
 ## UI states
@@ -31,4 +31,4 @@ Spec: [spec.md](spec.md) · Accepted by: <name> — <date>
 ## Proof
 | Acceptance item or UI state | Check |
 | --- | --- |
-| 1 | <test / command / running-app evidence> |
+| AC1 | <test / command / running-app evidence> |

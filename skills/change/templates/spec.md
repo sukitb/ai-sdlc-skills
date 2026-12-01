@@ -3,15 +3,16 @@
 Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning>
 
 ## 1. Summary
-<Three sentences.>
+<Three sentences on what this spec settles. Link the intent for the problem; do not restate it.>
 
 ## 2. Rules
-| Input / state | Outcome | Message or value shown |
-| --- | --- | --- |
+| # | Input / state | Outcome | Message or value shown |
+| --- | --- | --- | --- |
+| R1 | | | |
 
 ## 3. Acceptance
-1. <Observable result> — check: <test file or manual step>
-2.
+- AC1. <Observable result> — check: <test file or manual step>
+- AC2.
 
 ## 4. Concerns
 | Concern | Why it needs a decision | Who decides | Decision |
@@ -32,4 +33,4 @@ Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning>
 - Docs updated after release:
 
 ## Amendments
-<Appended after acceptance: date · what changed · why · who decided · what the user sees differently.>
+<Appended after acceptance as A1, A2…: date · what changed · why · who decided · what the user sees differently. Also mark the replaced row or item where it stands: ~~old text~~ → A1.>

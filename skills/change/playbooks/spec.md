@@ -18,6 +18,6 @@ Record what the change does and under which rules, so the operator can check the
    - **Concerns**: conflicts with a policy (security, privacy, brand, compliance, UX) or between policies, and choices you had to make that the intent did not settle, each with who can decide it. Apply any policy skills loaded in the session.
    - **Compatibility** (tier 3): old code with new data, new code with old data, rollback path, migration direction. "We won't roll back" is not a path.
    - **Out of scope**, **Deploy**, and an empty **Amendments**.
-4. Keep it under 150 lines. Longer means the intent is too wide; propose a split.
+4. Number rules (R1…) and acceptance items (AC1…); plans and evidence refer to these IDs. Keep the spec readable with care in about 15 minutes, since the operator must read it at the checkpoint (roughly 150 lines; inspections find fewer defects when reviewers read faster). Longer than that, more than 10 acceptance items, or more than one separate user flow means the intent is too wide: propose a split and let the operator decide.
 5. **Checkpoint.** Show the operator the restated goal, the tier, and the Concerns that need a decision, then stop. Do not plan or write code until they accept: review often changes rules, and a plan against an unaccepted spec is rework.
 6. When the operator accepts, record their decisions on the Concerns, record the acceptance (commit, or the `Accepted:` line outside git), and continue with `playbooks/implement.md` if they ask to.
