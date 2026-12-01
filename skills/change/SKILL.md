@@ -41,7 +41,7 @@ If two rows could apply or the slug is unclear, ask the operator which. Do not g
 ## 3. Follow it
 
 - State the playbook and the row that chose it before starting, and again at the top of your final reply: `Playbook: <name> (row <n>: <state>)`.
-- Read the playbook file in full. Copy its steps verbatim as your todo list and do them in order. A step that does not apply stays on the list as `n/a: <reason>`.
+- Read the playbook file in full. Copy its steps verbatim as your todo list, up to and including the next checkpoint, and do them in order; add the steps after a checkpoint once the operator accepts, so no step sits open while you wait. A step that does not apply stays on the list as `n/a: <reason>`.
 - When a step names a principle, read `principles/<name>.md` before applying it.
 - Stop at every checkpoint and wait for the operator. When they accept, continue in the same session.
 
