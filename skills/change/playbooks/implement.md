@@ -7,7 +7,7 @@ Turn an accepted spec (or a tier 1 intent) into a change whose evidence lets a r
    1. **Goal** in your own words, one or two sentences.
    2. **Data shape and interfaces** that change: types, signatures, stored fields, events.
    3. **Files and order of work**, each step ending in a state you can verify.
-   4. **UI states** (changes with a user interface; otherwise n/a). Every state the screen can be in, taken from the project's UI baseline plus the spec's departures: loading, empty, error, success, submitting, validation, unsaved changes, destructive confirmation, keyboard and focus, narrow screens. For each, the component or existing pattern that provides it. Name the existing screen you copy the pattern from. Without a prototype, a screen whose pattern already exists in the app copies that screen; a new pattern gets a small throwaway prototype first (principle `prototype-forks`).
+   4. **UI states** (changes with a user interface; otherwise n/a). Every state the screen can be in, taken from the project's UI baseline plus the spec's departures: loading, empty, error, success, submitting, validation, unsaved changes, destructive confirmation, keyboard and focus, narrow screens. For each, the component or existing pattern that provides it. Build to the prototype accepted with the spec. Without one (tier 1, or a screen with no new pattern), name the existing screen you copy the pattern from; a new pattern gets a prototype first (principle `prototype-forks`).
    5. **Risks and rejected alternatives.** A fork that a run can settle gets a small throwaway prototype and its result (principle `prototype-forks`).
    6. **Proof**: the check for each acceptance item and each UI state.
 

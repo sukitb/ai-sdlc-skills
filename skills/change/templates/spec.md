@@ -1,6 +1,6 @@
 # Spec: <slug>
 
-Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning>
+Intent: [intent.md](intent.md) · Tier: <2 | 3> — <one line of reasoning> · Prototype: <path, or n/a: no user-visible change>
 
 ## 1. Summary
 <Three sentences on what this spec settles. Link the intent for the problem; do not restate it.>
