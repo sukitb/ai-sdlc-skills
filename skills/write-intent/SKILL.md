@@ -54,7 +54,7 @@ Open questions do not block acceptance. The operator decides whether to start wi
 
 ## 4. Questions by person
 
-When the operator asks for the questions for someone (for example before a meeting), collect every open question across `intent/*/intent.md` and `spec.md` Concerns whose "who can answer" or "who decides" is that person. Group them by intent, merge duplicates, and give each its file. When an answer comes back, record it in every file that asks the same question, with `(confirmed: <name>, <date>)`.
+When the operator asks for the questions for someone (for example before a meeting), collect every open question across active `intent/*/intent.md` and `spec.md` Concerns (excluding `intent/archive/`) whose "who can answer" or "who decides" is that person. Group them by intent, merge duplicates, and give each its file. When an answer comes back, record it in every file that asks the same question, with `(confirmed: <name>, <date>)`.
 
 ## 5. Intents from automated sources
 
